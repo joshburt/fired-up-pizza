@@ -1,6 +1,6 @@
 # Human Gate · approve_deploy
 
-**Stage:** after Reviewer, before Deployer
+**Stage:** after Reviewer, before the release gate
 **Bead command to approve:** `bd approve <bead-id>`
 **Bead command to reject:** `bd reject <bead-id> --comment "..."`
 
@@ -8,7 +8,7 @@
 
 ## Why this gate exists
 
-The Reviewer is authorized to produce an `APPROVE` verdict. The Deployer is authorized to push a release gate to PASS. But a human confirms the handoff between them because the Deployer's actions — merging to main, evaluating binary release criteria, marking a feature deployment-ready — are harder to reverse than the Reviewer's.
+The Reviewer is authorized to produce an `APPROVE` verdict. The release gate is authorized to push a verdict to PASS. But a human confirms the handoff between them because the release gate's actions — merging to main, evaluating binary release criteria, marking a feature deployment-ready — are harder to reverse than the Reviewer's.
 
 Specifically, this gate catches scenarios the Reviewer can't:
 
@@ -24,15 +24,15 @@ Specifically, this gate catches scenarios the Reviewer can't:
 |-------|---------------|
 | Reviewer verdict is `APPROVE` (not `REQUEST CHANGES`) | `head docs/reviews/<slug>-review.md` — first section is the verdict |
 | No open High-severity findings | `grep -A1 "High" docs/reviews/<slug>-review.md` returns nothing *or* every High has a `Resolved:` line |
-| Tests pass on the feature branch | `git checkout feat/<slug> && npm test` exits 0 |
-| Branch is mergeable with main | `git fetch origin main && git merge-tree $(git merge-base feat/<slug> origin/main) feat/<slug> origin/main` shows no conflict markers |
+| Tests pass on the feature branch | `git checkout <slug>-<feature> && npm test` exits 0 |
+| Branch is mergeable with main | `git fetch origin main && git merge-tree $(git merge-base <slug>-<feature> origin/main) <slug>-<feature> origin/main` shows no conflict markers |
 | Related tickets closed / updated | `gh issue list --label "blocks:<slug>"` is empty |
 
 ---
 
 ## Worst case if the gate is skipped
 
-The Deployer emits a PASS gate, a human treats the gate as the green light to merge, and the feature ships with an unresolved Medium finding that later produces a production incident. Recovery requires a hotfix branch, a patched release gate, and an apology to customers. The full incident review runs longer than the gate itself would have taken.
+The release gate emits PASS, a human treats it as the green light to merge, and the feature ships with an unresolved Medium finding that later produces a production incident. Recovery requires a hotfix branch, a patched release gate, and an apology to customers. The full incident review runs longer than the gate itself would have taken.
 
 Historical anchor: this gate was added after an L4 run where the Reviewer approved a loyalty-points change that double-awarded points on retry. The test covered the happy path; no one noticed the retry case in the review report until a customer called out a points discrepancy 12 hours after deploy.
 

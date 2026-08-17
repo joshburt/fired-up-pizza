@@ -1,5 +1,7 @@
 # Factory Run Report · Order History Page
 
+> **Specimen artifact.** This describes work that was never executed. No order-history artifacts exist anywhere in this repo — no plan, ADR, design spec, review, or gate. See [`README.md` · What Is Real vs Illustrative](README.md#what-is-real-vs-illustrative) and [`DISC-002`](vault/Discoveries/DISC-002-Loyalty-Pipeline-Artifacts-Are-Illustrative.md).
+
 **Capstone run date:** 2026-04-16
 **Feature bead:** `fup-order-history-2026-04-16`
 **Feature ticket:** FUP-6 (Order History page)

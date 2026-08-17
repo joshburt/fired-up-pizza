@@ -1,5 +1,7 @@
 # Review Report · Loyalty Points
 
+> **Specimen artifact.** This describes work that was never executed. None of the source files it reviews exist in `src/`, and the commit SHAs it cites are not in this repo's history. See [`README.md` · What Is Real vs Illustrative](../../README.md#what-is-real-vs-illustrative) and [`DISC-002`](../../vault/Discoveries/DISC-002-Loyalty-Pipeline-Artifacts-Are-Illustrative.md).
+
 **Feature branch:** `feat/loyalty-points`
 **Work package:** [`docs/plans/loyalty-points-system.md`](../plans/loyalty-points-system.md)
 **Design spec:** [`docs/designs/loyalty-points-spec.md`](../designs/loyalty-points-spec.md)

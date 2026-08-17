@@ -1,14 +1,19 @@
 # Orchestrator · Fired Up Pizza
 #
-# The W3 deliverable. This file sequences the 6-agent pipeline and names
+# The W3 deliverable. This file sequences the 7-agent pipeline and names
 # the handoffs that move a bead from "feature request" to "release gate
 # PASS" without a human typing into any agent chat.
+#
+# Stages and paths match packs/lessons/C1, the factory that runs on this
+# repo. Until 2026-08-17 this file described six stages with NNNN-, -spec,
+# -review, and -gate affixes the factory does not use, and omitted the
+# validator entirely; see ADR-017 and DISC-021 in vault/.
 #
 # Rules enforced:
 #   - Every stage writes its artifact to a committed file before the next
 #     stage starts.
-#   - Two stages require human approval (architect and deployer).
-#   - Any reviewer verdict other than APPROVE routes back to the coder
+#   - Two stages require human approval (architect and release gate).
+#   - Any reviewer verdict other than APPROVE routes back to the builder
 #     via the on_reject rule — the loop is config, not chat.
 
 version: 1
@@ -28,7 +33,7 @@ pipeline:
       type: work_package
       path: docs/plans/<slug>.md
     output:
-      path: docs/architecture/NNNN-<slug>.md
+      path: docs/architecture/<slug>.md
     gate:
       type: human
       justification: docs/gates/approve_architect.md
@@ -45,36 +50,48 @@ pipeline:
       type: work_package_plus_adr
       paths:
         - docs/plans/<slug>.md
-        - docs/architecture/NNNN-<slug>.md
+        - docs/architecture/<slug>.md
     output:
-      path: docs/designs/<slug>-spec.md
-    next: code
+      path: docs/designs/<slug>.md
+    next: build
 
-  - stage: code
-    agent: coder
+  - stage: build
+    agent: builder
     input:
       type: design_spec
-      path: docs/designs/<slug>-spec.md
+      path: docs/designs/<slug>.md
     output:
       type: feature_branch
-      branch_prefix: feat/
+      # Was `branch_prefix: feat/` until 2026-08-17 (ADR-015); the key changed
+      # because Article IV mandates a template, not a prefix.
+      branch_pattern: <slug>-<feature>
+    next: validate
+
+  - stage: validate
+    agent: validator
+    input:
+      type: feature_branch
+      branch: <slug>-<feature>
+    output:
+      path: docs/validation/<slug>.md
     next: review
 
   - stage: review
     agent: reviewer
     input:
-      type: code_diff_plus_spec
+      type: code_diff_plus_spec_plus_validation
       paths:
-        - docs/designs/<slug>-spec.md
-        - branch: feat/<slug>
+        - docs/designs/<slug>.md
+        - docs/validation/<slug>.md
+        - branch: <slug>-<feature>
     output:
-      path: docs/reviews/<slug>-review.md
+      path: docs/reviews/<slug>.md
     on_reject:
       # When the Reviewer verdict is REQUEST CHANGES or BLOCK, route back
-      # to the coder with the review report as new input. The coder must
-      # address every finding; re-running the reviewer closes the loop.
+      # to the builder with the review report as new input. The builder must
+      # address every finding; re-running validate then review closes the loop.
       # Max 3 retries before the pipeline halts and opens a human gate.
-      route_to: code
+      route_to: build
       max_retries: 3
     gate:
       type: human
@@ -84,17 +101,17 @@ pipeline:
         findings, that the required tests are green, and that the feature
         branch is mergeable with main. Approve only if all three are
         verified.
-    next: deploy
+    next: release
 
-  - stage: deploy
-    agent: deployer
+  - stage: release
+    agent: release-gate
     input:
       type: review_report_plus_release_criteria
       paths:
-        - docs/reviews/<slug>-review.md
+        - docs/reviews/<slug>.md
         - docs/PROJECT_MANIFEST.md
     output:
-      path: docs/releases/<slug>-gate.md
+      path: docs/releases/<slug>.md
 
 defaults:
   provider: claude          # other providers (codex, cursor, gemini, etc.) are also supported

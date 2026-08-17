@@ -1,5 +1,12 @@
 # Feedback Loop · Customer-Reported Points Discrepancy
 
+> **Detection scripts are illustrative.** The `feedback-loops/rules/*.sh` paths
+> referenced below do not exist; there is no `feedback-loops/rules/` directory.
+> The shell shown is an example of the check this loop *would* automate, not a
+> script you can run. The loop is enforced today by the agent prompt it targets,
+> not by tooling. See
+> [`DISC-011`](../vault/Discoveries/DISC-011-Feedback-Loop-Detection-Scripts-Absent.md).
+
 **Category:** External
 **Created:** 2026-04-16
 **Source:** support email from Maria C., customer since 2024

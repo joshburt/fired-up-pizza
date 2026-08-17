@@ -32,7 +32,7 @@ Every feature follows this loop. If I skip a step I have to say why in the commi
 1. **Plan first.** The agent reads the spec and the two reference files, then writes a 3-line plan as a bead comment before any code.
 2. **I confirm or redirect** the plan. If the plan invents new patterns or touches files outside scope, I reject and clarify.
 3. **Agent writes code in one-slice increments.** A slice is one component, one hook, one route, or one test. Never all three at once.
-4. **I run the gates after every slice**: `npm run lint && npm run type-check && npm test`. All three must exit 0.
+4. **I run the gates after every slice**: `npm run lint && npm test && npm run build`. All three must exit 0. (`build` runs `tsc`, so it is the typecheck gate; there is no `type-check` script.)
 5. **If a gate fails**, I update the spec or `CLAUDE.md` with the missing constraint, `git reset --hard HEAD`, and re-sling. I do not type "oh and also please X" into chat.
 6. **If a gate passes**, the agent commits with a conventional message (`feat(cart): show order total`) and moves to the next slice.
 7. **When all slices land**, the agent opens a PR. I review; if I find issues that would repeat, I push them into `CLAUDE.md` rather than leaving a PR comment.

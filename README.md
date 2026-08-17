@@ -1,8 +1,35 @@
 # Fired Up Pizza
 
-Reference project for the Software Factory Intensive. It is a small pizza-ordering app with completed example artifacts from the workshop, labs, and capstone.
+Reference project for the Software Factory Intensive. It is a small pizza-ordering app with example artifacts from the workshop, labs, and capstone.
 
 The reference project is the input project. The capstone factory that operates on it lives in [`../../packs/lessons/C1`](../../packs/lessons/C1).
+
+## What Is Real vs Illustrative
+
+**Read this before trusting any artifact in this repo.**
+
+The application has not been built. `src/main.tsx` is the only code file: 25 lines rendering a static "the menu is coming soon" placeholder. There is no `src/client/`, `src/server/`, `src/shared/`, or `tests/` directory, no `node_modules/`, and no build config for Tailwind, PostCSS, Vite, or ESLint. Git history holds two commits on `main` and no feature branches have ever existed.
+
+The artifacts below are **specimen output** — realistic examples of what each factory stage produces, written to teach the pipeline. They are not a record of executed work:
+
+| Artifact | Claims | Reality |
+|---|---|---|
+| [`docs/reviews/loyalty-points-review.md`](docs/reviews/loyalty-points-review.md) | `APPROVE`, 15 tests passing, 4 files implemented, commit SHAs | None of the named source files exist |
+| [`docs/releases/loyalty-points-gate.md`](docs/releases/loyalty-points-gate.md) | Gate `PASS` 6/6, branch "7 commits ahead of main", 87% coverage | No such branch ever existed |
+| [`factory-run-report.md`](factory-run-report.md) | A complete 78-minute Order History run reaching the release gate | **No order-history artifacts exist at all** — not a plan, ADR, design, review, or gate |
+| [`retrospective-card.md`](retrospective-card.md) | Retrospective of that same Order History run | Same run; same absence |
+
+These are **specifications** — legitimate as design intent, but nothing implements them yet:
+
+| Artifact | Status |
+|---|---|
+| [`docs/plans/loyalty-points-system.md`](docs/plans/loyalty-points-system.md) | Work package. Not implemented. |
+| [`docs/architecture/loyalty-points-storage.md`](docs/architecture/loyalty-points-storage.md) | Accepted ADR. The decision is real; its "verified with a local synthetic benchmark: 5ms p95 on 50k rows" was never run. |
+| [`docs/designs/loyalty-points-spec.md`](docs/designs/loyalty-points-spec.md) | Design spec. Not implemented. |
+
+Governance files — `docs/PROJECT_MANIFEST.md`, `.specify/memory/constitution.md`, `AGENTS.md`, `tickets.md`, `DECISIONS.md` — describe real, binding rules and are maintained.
+
+Full detail on this gap, and every other inconsistency found in the repo, is recorded in [`vault/`](vault/index.md); start with [`DISC-002`](vault/Discoveries/DISC-002-Loyalty-Pipeline-Artifacts-Are-Illustrative.md) and [`DISC-001`](vault/Discoveries/DISC-001-Source-Tree-Is-Scaffold-Only.md).
 
 ## Run It With The Capstone Factory
 
@@ -13,7 +40,7 @@ cp my-factory/pack.toml.template my-factory/pack.toml
 cp my-factory/city.toml.template my-factory/city.toml
 ```
 
-Set the active factory to C1:
+Set the active factory to C1 in `city.toml`:
 
 ```toml
 [defaults.rig.imports.factory]
@@ -55,6 +82,7 @@ fired-up-pizza/
   docs/
     PROJECT_OVERVIEW.md
     PROJECT_MANIFEST.md
+    SOFTWARE_FACTORY_MANIFEST.md
     factory-wiring.md
     formula/                   # W3 graph design notes
     plans/                     # Planner artifacts
@@ -64,7 +92,9 @@ fired-up-pizza/
     reviews/                   # Reviewer artifacts
     releases/                  # Release-gate artifacts
     feedback/                  # Improvement signals
+    gates/                     # Human-gate justifications
   feedback-loops/              # W4 rule proposals
+  vault/                       # Derived knowledge base (see vault/index.md)
   factory-run-report.md        # C1 run record
   retrospective-card.md        # C1 retrospective
   CLAUDE.md

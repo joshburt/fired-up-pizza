@@ -42,7 +42,12 @@ The factory itself will exercise the GitHub integration (pull requests, issue sy
 
 ## 4. Open Questions / Concerns
 
-- **Order status transitions**: the current model is `placed → preparing → ready → delivered | cancelled`. Is that linear path rigid enough, or do we need backtracking (e.g., ready → preparing because something was wrong)?
-- **Customization pricing**: toppings have prices, sizes are multipliers — the domain model needs to land on whether prices are cached on the order item or recomputed from the menu at display time.
-- **Phone number as identity**: adequate for MVP, but will almost certainly need something sturdier (magic link, OTP) if the restaurant grows. The factory's ADRs should make it easy to swap this out later.
-- **Testing strategy for the kitchen-facing dashboard**: the customer-facing flows are easier to reason about than the staff-facing ones. Want the Designer and Reviewer agents to pay disproportionate attention to staff flows.
+Two of the four questions below were answered after this document was written and
+are marked **SETTLED** (annotated 2026-08-17); they are kept rather than deleted
+so the reasoning trail from intake to decision stays visible. No source records
+the date on which either was decided. The other two are still open.
+
+- **Order status transitions** — **SETTLED — kept here for provenance.** The question was whether the linear path needed backtracking (e.g. `ready → preparing`). It does not: `docs/PROJECT_MANIFEST.md` § Domain Model rules backtracking "explicitly out of scope" and specifies that staff cancel and re-create instead, and constitution § Technology & Domain Constraints makes that binding. See `vault/Decisions/ADR-008-Linear-Order-Status-No-Backtracking.md`.
+- **Customization pricing** — **SETTLED — kept here for provenance.** Prices are recomputed from `MenuItem` + `Topping` at display time and never cached as a `unit_price` on `OrderItem`, per `docs/PROJECT_MANIFEST.md` § Domain Model and constitution Article III. See `vault/Decisions/ADR-009-Recompute-Prices-Rather-Than-Cache.md`.
+- **Phone number as identity** — still genuinely open. Adequate for MVP, but will almost certainly need something sturdier (magic link, OTP) if the restaurant grows. The factory's ADRs should make it easy to swap this out later.
+- **Testing strategy for the kitchen-facing dashboard** — still genuinely open. The customer-facing flows are easier to reason about than the staff-facing ones. Want the Designer and Reviewer agents to pay disproportionate attention to staff flows.

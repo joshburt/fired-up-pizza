@@ -1,5 +1,7 @@
 # Design Spec · Loyalty Points
 
+> **Specification, not implementation.** No module described here has been written. See [`README.md` · What Is Real vs Illustrative](../../README.md#what-is-real-vs-illustrative).
+
 **Work package:** [`docs/plans/loyalty-points-system.md`](../plans/loyalty-points-system.md)
 **ADR:** [`docs/architecture/loyalty-points-storage.md`](../architecture/loyalty-points-storage.md)
 **Designer run:** sling 2 (first rejected for missing edge cases — see `DECISIONS.md`)
@@ -126,7 +128,7 @@ Match `src/components/OrderStatusCard.tsx`'s visual language — same `rounded-m
 | `phone` is empty | Component returns `null` immediately. Does not fetch. |
 | Balance is 0 | Renders the section with "0 points earned." The copy does not say "no points" — it says "0 points." |
 | Fetch fails (network, 500) | Logs to `console.error`. Renders `null`. Does not show a toast or modal. |
-| Fetch takes >3s | Shows no skeleton. The absence of the component is preferable to a confusion-inducing skeleton; the confirmation page's core information is the order, not the balance. |
+| Fetch takes >3s | Shows no skeleton. The absence of the component is preferable to a confusion-inducing skeleton; the confirmation page's core information is the order, not the balance. This 3s figure is an abandon threshold, not a performance target — the target is the work package's 1s p95 and the ADR's 200ms query budget. Reaching 3s means something is wrong, and the component's job at that point is to get out of the way. See `vault/Decisions/ADR-016-Layered-Latency-Budgets-For-Balance-Lookup.md`. |
 
 ---
 

@@ -1,5 +1,7 @@
 # ADR-0001 · Loyalty Points Storage
 
+> **Specification, not implementation.** The decision is real and binding, but no `points_ledger` table exists and the synthetic benchmark it cites was never run. See [`README.md` · What Is Real vs Illustrative](../../README.md#what-is-real-vs-illustrative).
+
 **Status:** Accepted
 **Date:** 2026-04-10
 **Supersedes:** —
@@ -22,7 +24,7 @@ Constraints pulled from `docs/PROJECT_MANIFEST.md`:
 
 - SQLite-only; no external database server.
 - `npm install && npm run dev` with zero additional setup.
-- Balance lookup must be fast enough to not block the confirmation page (<200ms p95 on 10k-order fixture).
+- Balance lookup must be fast enough to not block the confirmation page (<200ms p95 on 10k-order fixture). This is deliberately tighter than the work package's 1-second user-visible AC: the query budget is set well inside the product ceiling so that render and network cost can consume the remainder without breaching it. See `vault/Decisions/ADR-016-Layered-Latency-Budgets-For-Balance-Lookup.md`.
 - Phone number is the customer identity key.
 
 ## Options

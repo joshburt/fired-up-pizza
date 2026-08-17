@@ -12,7 +12,7 @@ graph LR
     P -->|docs/plans/loyalty-points-system.md| A[Architect]
     A -->|docs/architecture/0001-loyalty-points-storage.md| D[Designer]
     D -->|docs/designs/loyalty-points-spec.md| C[Coder]
-    C -->|branch feat/loyalty-points + src/ code| R[Reviewer]
+    C -->|branch loyalty-points-ledger + src/ code| R[Reviewer]
     R -->|docs/reviews/loyalty-points-review.md| DP[Deployer]
     DP -->|docs/releases/loyalty-points-gate.md| DONE[Release Gate PASS]
 ```
@@ -26,7 +26,7 @@ graph LR
 | Planner    | bead description, `docs/PROJECT_MANIFEST.md`                       | `docs/plans/loyalty-points-system.md` — stories, AC, tests, scope     |
 | Architect  | work package, project manifest, prior ADRs, `CLAUDE.md`            | `docs/architecture/0001-loyalty-points-storage.md` — `points_ledger` vs column    |
 | Designer   | work package + ADR, project manifest                               | `docs/designs/loyalty-points-spec.md` — `LoyaltyBalance` + checkout mutation   |
-| Coder      | design spec + work package + project manifest                      | `src/components/LoyaltyBalance.tsx`, `src/db/pointsLedger.ts`, tests      |
+| Builder    | design spec + work package + project manifest                      | `src/components/LoyaltyBalance.tsx`, `src/db/pointsLedger.ts`, tests      |
 | Reviewer   | code diff + design spec + review standards                         | `docs/reviews/loyalty-points-review.md` — findings + severity          |
 | Deployer   | review report + release criteria                                   | `docs/releases/loyalty-points-gate.md` — binary PASS/FAIL per criterion  |
 
@@ -71,7 +71,7 @@ The ADR is where this decision lands. Downstream agents act on the decision — 
 | Planner → Architect | `docs/plans/loyalty-points-system.md` | Stories with numbered ACs, Scope (IN/OUT), Tests, Open Questions |
 | Architect → Designer | `docs/architecture/0001-loyalty-points-storage.md` | Context, Options with trade-offs, Decision, Consequences |
 | Designer → Coder | `docs/designs/loyalty-points-spec.md` | Location, Props, State, Layout, Interactions, Edge Cases, Data Flow |
-| Coder → Reviewer | feature branch + all files in Integration Points | Tests that reference the work package's Test section |
+| Builder → Validator → Reviewer | feature branch + all files in Integration Points | Tests that reference the work package's Test section |
 | Reviewer → Deployer | `docs/reviews/loyalty-points-review.md` | Verdict (APPROVE/REQUEST CHANGES/BLOCK) + findings list with severity |
 | Deployer → Done | `docs/releases/loyalty-points-gate.md` | Binary PASS/FAIL for every Release Criterion in the manifest |
 
@@ -82,7 +82,7 @@ The ADR is where this decision lands. Downstream agents act on the decision — 
 Two gates along this pipeline require human approval before the next agent can start:
 
 1. **After Architect, before Designer** — confirm the storage decision before design work begins. The ADR is the blast radius for the feature; downstream work is expensive if the decision is wrong.
-2. **After Reviewer, before Deployer** — confirm the review verdict. Even if the Reviewer says APPROVE, a human initials `bd approve <bead>` before the Deployer runs.
+2. **After Reviewer, before the release gate** — confirm the review verdict. Even if the Reviewer says APPROVE, a human initials `bd approve <bead>` before the release gate runs.
 
 All other handoffs are machine-automated via `docs/formula/loyalty-points-graph.yaml`.
 
@@ -90,11 +90,11 @@ All other handoffs are machine-automated via `docs/formula/loyalty-points-graph.
 
 ## Success Criteria
 
-Pulled verbatim from `docs/PROJECT_MANIFEST.md` — the Reviewer and Deployer enforce these:
+Pulled from `docs/PROJECT_MANIFEST.md` — the Reviewer and release gate enforce these:
 
 - Points awarded on order placement with correct rate (1 point per $1 of order total, rounded down)
 - Balance visible on order confirmation page within 1 second of order placement
 - No points awarded for cancelled orders (rollback path tested)
 - `npm test` passes with at least 3 new tests (award, balance, cancel rollback)
-- `npm run lint` and `npm run type-check` clean
+- `npm run lint` clean and `npm run build` clean (`build` runs `tsc` first, so it is the typecheck gate; there is no `type-check` script)
 - No inline styles, no `any` types, no new external dependencies

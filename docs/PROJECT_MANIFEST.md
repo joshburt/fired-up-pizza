@@ -39,8 +39,9 @@ fired-up-pizza/
 │   ├── plans/               # Planner output
 │   ├── architecture/        # Architect ADRs
 │   ├── designs/             # Designer specs
+│   ├── validation/          # Validator test evidence
 │   ├── reviews/             # Reviewer reports
-│   └── releases/            # Deployer release gates
+│   └── releases/            # Release-gate verdicts
 ├── package.json
 ├── vite.config.ts
 └── tsconfig.json
@@ -89,14 +90,21 @@ Status transitions: **linear only** — `placed → preparing → ready → deli
 
 (pipeline-critical — verify before running factory)
 
-| Agent     | Receives                                                | From                                |
-|-----------|---------------------------------------------------------|-------------------------------------|
-| Planner   | Feature request + PROJECT_MANIFEST.md                   | Human / GitHub Issues               |
-| Architect | Planner work package + Tech Stack + Constraints sections | `docs/plans/<slug>.md`             |
-| Designer  | Architect ADR + Domain Model + Conventions sections     | `docs/architecture/NNNN-<slug>.md`  |
-| Coder     | Designer spec + Conventions section                     | `docs/designs/<slug>-spec.md`       |
-| Reviewer  | Code diff + Review Standards section                    | Feature branch `<slug>-<feature>`   |
-| Deployer  | Reviewer report + Release Criteria section              | `docs/reviews/<slug>-review.md`     |
+These are the seven stages of the factory that actually runs on this repo
+(`packs/lessons/C1`, formula `mol-release-delivery`). Earlier versions of this
+table listed six stages with `NNNN-`, `-spec`, `-review`, and `-gate` affixes
+that the factory does not use; see
+`vault/Discoveries/DISC-021-Repo-Pipeline-Docs-Disagree-With-Real-C1-Factory.md`.
+
+| Agent        | Receives                                                 | From                              | Writes                        |
+|--------------|----------------------------------------------------------|-----------------------------------|-------------------------------|
+| Planner      | Feature request + PROJECT_MANIFEST.md                    | Human / GitHub Issues             | `docs/plans/<slug>.md`        |
+| Architect    | Planner work package + Tech Stack + Constraints sections | `docs/plans/<slug>.md`            | `docs/architecture/<slug>.md` |
+| Designer     | Architect ADR + Domain Model + Conventions sections      | `docs/architecture/<slug>.md`     | `docs/designs/<slug>.md`      |
+| Builder      | Designer spec + Conventions section                      | `docs/designs/<slug>.md`          | `src/` + tests, committed      |
+| Validator    | The build + the test suite                                | Feature branch `<slug>-<feature>` | `docs/validation/<slug>.md`   |
+| Reviewer     | Code diff + test evidence + Review Standards section     | `docs/validation/<slug>.md`       | `docs/reviews/<slug>.md`      |
+| Release gate | Reviewer report + Release Criteria section               | `docs/reviews/<slug>.md`          | `docs/releases/<slug>.md`     |
 
 ## Services to Connect
 

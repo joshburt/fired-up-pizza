@@ -1,35 +1,166 @@
 <!--
-Sync Impact Report
-==================
-Version change: (none) → 1.0.0
-Rationale: Initial ratification. No prior constitution existed (template was unfilled).
-MAJOR bump per semver policy for first concrete governance baseline.
+Sync Impact Report (v1.2.0 → v2.0.0)
+=====================================
+Version change: 1.2.0 → 2.0.0 (MAJOR — backward-incompatible principle
+  redefinition)
+Rationale: Article I enumerated a six-stage pipeline with specific artifact
+  paths and declared it NON-NEGOTIABLE. Verification against the factory that
+  actually operates on this repository (`packs/lessons/C1`, referenced by
+  README.md) showed the enumeration was wrong on six of seven counts: the real
+  pack has SEVEN agents (planner, architect, designer, builder, validator,
+  reviewer, release-gate), and its `mol-release-delivery` formula writes
+  `docs/architecture/<slug>.md`, `docs/designs/<slug>.md`,
+  `docs/validation/<slug>.md`, `docs/reviews/<slug>.md`, and
+  `docs/releases/<slug>.md` — without the `NNNN-`, `-spec`, `-review`, or
+  `-gate` affixes this constitution required, and including a Validator stage
+  this constitution did not contain at all. Only the Planner path matched.
+  A Reviewer enforcing the prior Article I would have rejected compliant output.
+  This is MAJOR rather than MINOR because artifacts valid under the old rule
+  (e.g. `<slug>-spec.md`) are non-compliant under the new one.
+  See `vault/Discoveries/DISC-021-Repo-Pipeline-Docs-Disagree-With-Real-C1-Factory.md`
+  and `vault/Decisions/ADR-017-Adopt-The-Real-Seven-Stage-Pipeline.md`.
+Modified principles:
+  - I. Manifest-Driven Pipeline — six-stage prose enumeration replaced with a
+    seven-stage table matching the C1 pack; Coder → Builder, Deployer →
+    Release gate, Validator added; artifact affixes dropped.
+Added sections: none
+Removed sections: none
+Templates / docs propagated:
+  - ✅ docs/PROJECT_MANIFEST.md — Task Inputs table rewritten to seven stages
+  - ✅ docs/SOFTWARE_FACTORY_MANIFEST.md — Pipeline Sequence, Quality Gates,
+    Human Gates, Orchestrator Configuration, prompt seeds updated
+  - ✅ AGENTS.md — stage list and Naming Conventions updated
+  - ✅ docs/formula/loyalty-points-graph.yaml — validate stage added, paths fixed
+  - ✅ vault/Decisions/ADR-017 — created; supersedes ADR-015's path choice
+  - ✅ vault/Discoveries/DISC-010, DISC-014, DISC-016 — framing corrected
+  - ⚠ Existing loyalty artifacts keep their `-spec`/`-review`/`-gate` filenames:
+    they are hand-written specimens (DISC-002), and per the precedent set in
+    ADR-015 backward-looking records are not rewritten to match a
+    forward-looking convention.
+Follow-up TODOs: none.
+-->
+<!--
+Sync Impact Report (v1.1.1 → v1.2.0)
+=====================================
+Version change: 1.1.1 → 1.2.0 (MINOR — materially expanded guidance)
+Rationale: The project owner directed that the vault subsume all existing repo
+  content — documentation, code, concepts, and patterns — not only decisions
+  made from this point forward. Article VI's two record types (Decisions,
+  Sessions) could not hold that content without misfiling it: the order status
+  state machine, the cents convention, and the review severity scale are
+  concepts, enforced patterns, and reference tables, not choices between
+  alternatives. A repo survey also surfaced gap/drift/conflict findings —
+  three competing pipeline artifact-path schemes, a documented `npm run
+  type-check` script that does not exist in package.json, absent build config
+  files — which Article VI already required be marked as CONFLICT but gave no
+  note type to be marked in. See
+  `vault/Decisions/ADR-004-Expand-Vault-To-Six-Note-Types.md`, which
+  supersedes ADR-002's minimal-vault shape.
+Modified principles:
+  - VI. Durable Project Memory — "Two record types" bullet replaced with six
+    record types (Decisions, Sessions, Concepts, Patterns, Discoveries,
+    Reference); `sources` added to required frontmatter; a new bullet added
+    stating that vault notes are derived and that originals under `docs/`
+    remain authoritative.
+Added sections: none
+Removed sections: none
+Templates / docs propagated:
+  - ✅ vault/_meta/tags.md — split into note-type and subject tag tables; new tags added
+  - ✅ vault/Decisions/ADR-004 — created, records and bounds the expansion
+  - ✅ vault/Decisions/ADR-002 — superseded notice extended to cover note-type shape
+  - ✅ vault/index.md — rewritten as a full map of contents over six directories
+  - ✅ AGENTS.md — Memory Vault and Naming Conventions sections updated
+  - ⚠ docs/PROJECT_MANIFEST.md — no change needed (this amendment adds no
+    principle that duplicates or overrides a manifest section; Article I's
+    "single source of truth" status is explicitly preserved)
+Follow-up TODOs: none.
+-->
+<!--
+Sync Impact Report (v1.1.0 → v1.1.1)
+=====================================
+Version change: 1.1.0 → 1.1.1 (PATCH — scope correction, no new principle)
+Rationale: Article VI's "Division of labor with DECISIONS.md" bullet, added
+  hours earlier in v1.1.0, was overridden the same day: the project owner
+  directed that all decisions — prompt corrections and broader
+  governance/architecture calls alike — live only in `vault/Decisions/`.
+  `DECISIONS.md` is now frozen (historical record of the 2026-04-07 through
+  2026-04-10 L1 entries only; no new entries). See
+  `vault/Decisions/ADR-003-Consolidate-Decisions-Into-Vault.md`, which
+  supersedes ADR-002's original two-tier reasoning.
+Modified principles:
+  - VI. Durable Project Memory — "Division of labor with DECISIONS.md" bullet
+    rewritten: DECISIONS.md is frozen/historical, not an ongoing second tier.
+Added sections: none
+Removed sections: none
+Templates / docs propagated:
+  - ✅ AGENTS.md — Memory Vault section rewritten to single-tier model
+  - ✅ DECISIONS.md — freeze notice added
+  - ✅ vault/index.md — updated to list ADR-003 and note the frozen log
+  - ✅ vault/Decisions/ADR-002 — marked superseded by ADR-003 (not rewritten)
+Follow-up TODOs: none.
+-->
+<!--
+Sync Impact Report (v1.0.0 → v1.1.0)
+=====================================
+Version change: 1.0.0 → 1.1.0
 
-Modified principles: n/a (initial set)
+Rationale: A governance-enrichment pass (2026-08-17) compared this constitution
+against `AGENTS.md`, `DECISIONS.md`, and the sibling factory repos in the
+software-factory-intensive ecosystem and found four gaps between what this
+repository documents and what it actually enforces:
+
+1. The Governance section named `CLAUDE.md` as the day-to-day operational
+   file the constitution is the higher authority over. In practice `AGENTS.md`
+   had become the real, maintained, more detailed operational file, while
+   `CLAUDE.md` staled to a 28-line stub duplicating a subset of it — two
+   sources of truth for one job.
+2. Article II omitted two rules already enforced via `AGENTS.md` but never
+   made constitutional: `noUncheckedIndexedAccess` handling, and no external
+   state manager.
+3. Article IV listed the required quality gates but not their run order;
+   `AGENTS.md` states the order (`lint` → `test` → `build`) and the reason
+   (`build` runs `tsc`, so it doubles as the typecheck gate) but the
+   constitution — the higher authority — did not.
+4. No file recorded governance or architecture reasoning broader than a
+   single `CLAUDE.md`/`AGENTS.md` prompt correction. `DECISIONS.md` is
+   explicitly scoped to that narrower job by its own header. The decision to
+   fix gap (1) above had no home until this amendment created one.
+
+Modified principles:
+  - II. Type & Style Discipline — added `noUncheckedIndexedAccess` handling
+    requirement and the no-external-state-manager rule (both already
+    enforced via AGENTS.md; now constitutional).
+  - IV. Quality Gates Before Merge — added the required verification order
+    (lint → test → build) with rationale.
 
 Added sections:
-- Core Principles I–V (Manifest-Driven Pipeline, Type & Style Discipline,
-  Monetary & Data Integrity, Quality Gates Before Merge, Minimal Surface Area)
-- Technology & Domain Constraints
-- Development Workflow
-- Governance
+  - VI. Durable Project Memory — a minimal vault (`vault/Decisions/`,
+    `vault/Sessions/`) for governance and architecture decisions broader
+    than a single prompt correction, distinct from `DECISIONS.md`'s
+    narrower CLAUDE.md/AGENTS.md-changelog scope.
 
 Removed sections: none
 
-Templates requiring updates:
-- .specify/templates/plan-template.md — ✅ no change needed (Constitution Check
-  gate is already generic; references this file directly)
-- .specify/templates/spec-template.md — ✅ no change needed (no principle-specific
-  language to reconcile)
-- .specify/templates/tasks-template.md — ✅ no change needed (task categorization
-  is domain-agnostic; project-specific paths already come from PROJECT_MANIFEST.md)
-- .specify/templates/checklist-template.md — ✅ no change needed (generic)
-- CLAUDE.md — ✅ no change needed (already aligned; this constitution formalizes
-  its existing rules rather than superseding them)
-- README.md — ✅ no change needed (no constitution references)
+Governance section: corrected to name `AGENTS.md` — not `CLAUDE.md` — as the
+day-to-day operational file this constitution is the higher authority over.
+`CLAUDE.md` is now a symlink to `AGENTS.md` rather than a second, divergent
+copy.
 
-Follow-up TODOs: none. RATIFICATION_DATE set to the date of this initial adoption
-since no earlier ratification record exists in the repo.
+Templates / docs propagated:
+  - ✅ AGENTS.md — restructured and expanded (Where Truth Lives table,
+    Naming Conventions, Commits, Memory Vault section, Quick Reference block)
+  - ✅ CLAUDE.md — content replaced with a symlink to AGENTS.md
+  - ✅ vault/ — created: index.md, _meta/tags.md, Decisions/ADR-001,
+    Decisions/ADR-002, Sessions/2026-08-17 note
+  - ✅ DECISIONS.md — scope note added clarifying the boundary with
+    vault/Decisions/; historical entries unchanged
+  - ⚠ .specify/templates/plan-template.md — no change needed (Constitution
+    Check gate is already generic; references this file directly)
+  - ⚠ docs/PROJECT_MANIFEST.md — no change needed (this amendment adds no
+    principle that duplicates or overrides a manifest section)
+  - ⚠ README.md — no change needed (no constitution references)
+
+Follow-up TODOs: none.
 -->
 
 # Fired Up Pizza Constitution
@@ -41,12 +172,28 @@ since no earlier ratification record exists in the repo.
 `docs/PROJECT_MANIFEST.md` is the single source of truth for tech stack, domain
 model, conventions, review standards, and release criteria. Every agent stage
 MUST read the manifest sections relevant to its role before acting, per the
-Task Inputs table. Features flow through six committed-file handoffs — Planner
-(`docs/plans/<slug>.md`) → Architect (`docs/architecture/NNNN-<slug>.md`) →
-Designer (`docs/designs/<slug>-spec.md`) → Coder (`src/`) → Reviewer
-(`docs/reviews/<slug>-review.md`) → Deployer (`docs/releases/<slug>-gate.md`).
+Task Inputs table. Features flow through **seven** stages, each writing a
+committed artifact before the next begins:
+
+| Stage | Agent | Writes |
+|---|---|---|
+| 1 | Planner | `docs/plans/<slug>.md` |
+| 2 | Architect | `docs/architecture/<slug>.md` |
+| 3 | Designer | `docs/designs/<slug>.md` |
+| 4 | Builder | `src/` plus tests, committed on a feature branch |
+| 5 | Validator | `docs/validation/<slug>.md` |
+| 6 | Reviewer | `docs/reviews/<slug>.md` |
+| 7 | Release gate | `docs/releases/<slug>.md` |
+
+These stage names and paths are those of the factory that actually operates on
+this repository, `packs/lessons/C1` — its seven agents and its
+`mol-release-delivery` formula. Where this repository's own documents previously
+described a six-stage pipeline (Coder and Deployer, with `NNNN-`, `-spec`,
+`-review`, and `-gate` affixes), those descriptions were wrong and have been
+corrected; see
+`vault/Discoveries/DISC-021-Repo-Pipeline-Docs-Disagree-With-Real-C1-Factory.md`.
 No stage may skip its input artifact or invent scope beyond it. Agent behavior
-changes MUST go through config files (`CLAUDE.md`, agent prompts, the
+changes MUST go through config files (`AGENTS.md`, agent prompts, the
 manifest) — never through ad-hoc re-prompting of a running agent.
 
 **Rationale**: File-based handoffs make each stage's decisions inspectable and
@@ -56,15 +203,21 @@ changes persist.
 
 ### II. Type & Style Discipline
 
-TypeScript strict mode is required project-wide; `any` is permitted only with
+TypeScript strict mode is required project-wide, including
+`noUncheckedIndexedAccess`; array/object index access yields `T | undefined`
+and MUST be handled explicitly — narrowed, defaulted, or asserted with a
+justified non-null assertion — never suppressed. `any` is permitted only with
 an inline justification comment. React components are functional and
-hooks-based — no class components. Styling uses Tailwind utility classes
-exclusively; no inline `style={}` attributes. If a needed utility does not
-exist, extend `tailwind.config.ts` rather than inlining a style.
+hooks-based — no class components, no external state manager; component and
+cross-component state MUST use React hooks and Context. Styling uses Tailwind
+utility classes exclusively; no inline `style={}` attributes. If a needed
+utility does not exist, extend `tailwind.config.ts` rather than inlining a
+style.
 
 **Rationale**: A single styling and typing discipline keeps a small codebase
 maintainable across many independent agent-driven changes, and catches
-category errors (e.g., treating a price as a float) at compile time.
+category errors (e.g., treating a price as a float, or an out-of-bounds array
+access) at compile time rather than at runtime in front of a customer.
 
 ### III. Monetary & Data Integrity (NON-NEGOTIABLE)
 
@@ -90,17 +243,20 @@ mistakes that have already recurred in this project's history (see
 
 All work happens on feature branches (`<slug>-<feature>`); never commit
 directly to `main`. Commits follow Conventional Commits (`feat:`, `fix:`,
-`docs:`, `refactor:`, `test:`, `chore:`). Before a branch is eligible for
-release: `vitest` suite passes on a clean checkout, `tsc --noEmit` passes with
-strict mode enabled, ESLint reports no errors, the app boots via
-`npm install && npm run dev` with zero extra setup steps, and a Reviewer
-report exists in `docs/reviews/` containing no `High` severity findings. A
-Designer spec for the feature must be committed to `docs/designs/` before the
-release gate can pass.
+`docs:`, `refactor:`, `test:`, `chore:`). Verification runs in a fixed order —
+`npm run lint` → `npm test` → `npm run build` — cheapest and fastest-feedback
+check first; `build` runs `tsc` first, so it also doubles as the strict-mode
+typecheck gate and there is no separate `type-check` script. Before a branch
+is eligible for release: the ordered verification ladder passes on a clean
+checkout, the app boots via `npm install && npm run dev` with zero extra setup
+steps, and a Reviewer report exists in `docs/reviews/` containing no `High`
+severity findings. A Designer spec for the feature must be committed to
+`docs/designs/` before the release gate can pass.
 
 **Rationale**: These are exactly the checks in `docs/PROJECT_MANIFEST.md`'s
 Release Criteria — restating them here makes them constitutional, not just
-documentation, so no pipeline stage can rationalize skipping one.
+documentation, so no pipeline stage can rationalize skipping one or running
+them out of order to get a faster false-green.
 
 ### V. Minimal Surface Area
 
@@ -119,6 +275,63 @@ the manifest to keep the app runnable by one person with zero infrastructure.
 "Ask, don't invent" is a lesson already paid for in this project (see
 `DECISIONS.md`, 2026-04-08 entry) — inferred scope is a recurring failure mode
 for agent-driven development.
+
+### VI. Durable Project Memory
+
+Maintainer reasoning behind a decision MUST outlive the agent session that
+made it. `vault/` is that record, scaled to this project's size — not the
+curriculum repo's ceremony.
+
+- **Six record types.** Each lives in its own directory with its own filename
+  pattern and `type:` value:
+  - `vault/Decisions/ADR-NNN-Descriptive-Title.md` (`decision`) — a choice
+    made between alternatives, with stated reasons.
+  - `vault/Sessions/YYYY-MM-DD-topic.md` (`session`) — a work-round summary,
+    append-only.
+  - `vault/Concepts/CON-NNN-Descriptive-Title.md` (`concept`) — a thing this
+    project has a name for and reasons about.
+  - `vault/Patterns/PAT-NNN-Descriptive-Title.md` (`pattern`) — an enforced
+    way of doing something, stated together with the failure it prevents.
+  - `vault/Discoveries/DISC-NNN-Descriptive-Title.md` (`discovery`) — a gap,
+    drift, or conflict actually found in this repo.
+  - `vault/Reference/REF-NNN-Descriptive-Title.md` (`reference`) — a table or
+    list mirrored from a source file, naming the file it mirrors.
+- **Vault notes are derived; originals stay authoritative.**
+  `docs/PROJECT_MANIFEST.md` remains the single source of truth per Article I
+  and this constitution remains supreme. A vault note cites and links its
+  sources and MUST NOT be treated as a replacement for them; where a note and
+  its source disagree, the source wins and the note is a defect to be fixed.
+  Subsuming content into the vault MUST NOT modify, freeze, or delete the
+  original file.
+- **`DECISIONS.md` is frozen.** Its 2026-04-07 through 2026-04-10 entries
+  remain as an accurate historical record of the L1 calibration slings. No
+  new entries are added there. Every decision from this point forward —
+  prompt correction or architecture/governance call alike — is recorded as
+  an ADR in `vault/Decisions/`; there is no second, narrower log to choose
+  between.
+- **Required frontmatter** on every vault note: `title`, `type`, `tags`,
+  `created`, `updated` (ISO dates, `updated` bumped on every edit), and
+  `sources` — a list of the repo-relative file paths every claim in the note
+  traces back to. Tags MUST come from `vault/_meta/tags.md` and MUST include
+  the note's own type tag; introducing a new tag requires updating that file
+  first. A note with an empty `sources` list is invalid.
+- **Status lifecycle.** Agent-authored notes start at `status: draft`,
+  `source: agent`. An agent MAY self-promote to `reviewed` after verifying
+  the note's own claims in that same session. An agent MUST NEVER set
+  `canonical` — that is human-only.
+- **Nothing is invented.** Every claim MUST trace to a source — a file, a
+  command output, a commit, or a decision made in the recorded session.
+  Genuine gaps are marked `> [!question] UNDOCUMENTED`. Disagreeing sources
+  are marked `> [!attention] CONFLICT` describing both sides, not resolved
+  silently. A stale note is worse than a missing one and MUST be marked
+  `> [!warning] STALE` rather than left standing as if current.
+
+**Rationale**: This project already lost governance reasoning once — the
+drift between `CLAUDE.md` and `AGENTS.md` that this amendment fixes existed
+because no document recorded *why* `AGENTS.md` became the operational file
+while `CLAUDE.md` was left behind. A minimal vault, not the curriculum
+repo's three-tier ceremony, is enough for a project this size to stop
+re-losing that reasoning.
 
 ## Technology & Domain Constraints
 
@@ -175,8 +388,10 @@ MUST update the manifest in the same change.
 
 The Reviewer stage MUST verify compliance with this constitution as part of
 every `docs/reviews/<slug>-review.md` report, in addition to the manifest's
-Review Standards. Use `CLAUDE.md` for day-to-day agent-runtime guidance; this
-constitution is the higher-level authority `CLAUDE.md` must not contradict.
+Review Standards. Use `AGENTS.md` for day-to-day agent-runtime guidance; this
+constitution is the higher-level authority `AGENTS.md` must not contradict.
+`CLAUDE.md` is a symlink to `AGENTS.md`, kept only so Claude Code's default
+entry point resolves to the same content — it MUST NOT be replaced with a
+second, hand-maintained copy.
 
-**Version**: 1.0.0 | **Ratified**: 2026-08-17 | **Last Amended**: 2026-08-17
-</content>
+**Version**: 2.0.0 | **Ratified**: 2026-08-17 | **Last Amended**: 2026-08-17

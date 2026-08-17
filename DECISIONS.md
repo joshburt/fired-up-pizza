@@ -2,6 +2,13 @@
 
 Running log of changes to `CLAUDE.md` (and later, agent pack prompts) with the context that made each change necessary. Every entry names the bead that triggered the change, the rule added, and what happened on the next sling.
 
+**FROZEN (2026-08-17):** This log is now historical record only — the entries
+below (2026-04-07 through 2026-04-10) stay as-is, but no new entries are
+added here. All decisions going forward, prompt corrections included, are
+recorded as ADRs in `vault/Decisions/`; see
+`vault/Decisions/ADR-003-Consolidate-Decisions-Into-Vault.md` and constitution
+Article VI.
+
 ---
 
 ## 2026-04-07 · mc-a1b2c3 · Show Order Total in Cart (L1 calibration)

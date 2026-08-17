@@ -1,5 +1,7 @@
 # Release Gate · Loyalty Points
 
+> **Specimen artifact.** This describes work that was never executed. The branch, the commits, and the `git merge-tree` output shown here were never created; the transcripts are illustrative. See [`README.md` · What Is Real vs Illustrative](../../README.md#what-is-real-vs-illustrative) and [`DISC-002`](../../vault/Discoveries/DISC-002-Loyalty-Pipeline-Artifacts-Are-Illustrative.md).
+
 **Feature branch:** `feat/loyalty-points`
 **Review report:** [`docs/reviews/loyalty-points-review.md`](../reviews/loyalty-points-review.md)
 **Work package:** [`docs/plans/loyalty-points-system.md`](../plans/loyalty-points-system.md)
