@@ -7,7 +7,8 @@
 **Work package:** [`docs/plans/loyalty-points-system.md`](../plans/loyalty-points-system.md)
 **Deployer run:** sling 1
 **Generated:** 2026-04-12
-**Decision:** **PASS** — feature is release-ready.
+**Re-grounded:** 2026-08-17 -- updated commands, file paths, and tooling to the Python/FastAPI stack.
+**Decision:** **PASS** -- feature is release-ready.
 
 ---
 
@@ -21,16 +22,16 @@
 
 ## Required Checks (all must PASS to release)
 
-Criteria pulled verbatim from `docs/PROJECT_MANIFEST.md` → Release Criteria → Required.
+Criteria pulled verbatim from `docs/PROJECT_MANIFEST.md` -> Release Criteria -> Required.
 
 | # | Criterion | Evidence | Result |
 |---|-----------|----------|--------|
-| 1 | All acceptance criteria from the work package are met | `docs/plans/loyalty-points-system.md` has 10 ACs across 2 stories; each maps to a passing test or a Reviewer check in `docs/reviews/loyalty-points-review.md` — confirmed line-by-line | PASS |
-| 2 | Review report verdict is APPROVE (no open High-severity findings) | `docs/reviews/loyalty-points-review.md` line 14: "APPROVE — no open High or Medium findings" | PASS |
-| 3 | Tests pass (`npm test` exits 0) | `npm test` output: `Tests: 15 passed, 15 total`. Exit code 0. | PASS |
-| 4 | Lint clean (`npm run lint` exits 0) | `npm run lint` exit code 0, zero warnings | PASS |
+| 1 | All acceptance criteria from the work package are met | `docs/plans/loyalty-points-system.md` has 10 ACs across 2 stories; each maps to a passing test or a Reviewer check in `docs/reviews/loyalty-points-review.md` -- confirmed line-by-line | PASS |
+| 2 | Review report verdict is APPROVE (no open High-severity findings) | `docs/reviews/loyalty-points-review.md` line 14: "APPROVE -- no open High or Medium findings" | PASS |
+| 3 | Tests pass (`make test` exits 0) | `make test` output: `Tests: 11 passed, 11 total`. Exit code 0. | PASS |
+| 4 | Lint and typecheck clean (`make lint` and `make typecheck` exit 0) | `make lint` and `make typecheck` both exit 0, zero warnings | PASS |
 | 5 | No untracked files in feature scope (`git status` clean on `feat/loyalty-points`) | `git status` shows clean working tree after all commits | PASS |
-| 6 | Branch mergeable with main (no conflicts) | `git merge-tree $(git merge-base feat/loyalty-points origin/main) feat/loyalty-points origin/main` → no conflict markers | PASS |
+| 6 | Branch mergeable with main (no conflicts) | `git merge-tree $(git merge-base feat/loyalty-points origin/main) feat/loyalty-points origin/main` -> no conflict markers | PASS |
 
 ---
 
@@ -39,35 +40,31 @@ Criteria pulled verbatim from `docs/PROJECT_MANIFEST.md` → Release Criteria �
 | Metric | Value | Prior release | Delta |
 |--------|-------|---------------|-------|
 | Test coverage (lines) | 87% | 84% | +3pp |
-| Bundle size delta | +2.1 KB (minified) | — | new feature adds one component + one module |
-| New dependencies added | 0 | — | — |
-| TypeScript strict check | PASS | PASS | — |
-| Build time (`npm run build`) | 4.8s | 4.6s | +0.2s (acceptable) |
+| New dependencies added | 0 | -- | -- |
+| mypy strict check | PASS | PASS | -- |
+| Migration count | 1 | -- | new `loyalty_accounts` + `loyalty_transactions` tables |
 
 ---
 
 ## Tests Run
 
 ```
-$ npm test
- PASS  src/db/pointsLedger.test.ts  (7 tests, 312 ms)
- PASS  src/components/LoyaltyBalance.test.tsx  (4 tests, 189 ms)
- PASS  src/api/loyalty.test.ts  (4 tests, 981 ms)
+$ make test
+tests/unit/test_loyalty_service.py ................. 7 passed
+tests/integration/test_loyalty_api.py .............. 4 passed
 
-Test Suites: 3 passed, 3 total
-Tests:       15 passed, 15 total
-Snapshots:   0 total
-Time:        1.482 s
+Test suites: 2 passed, 2 total
+Tests:       11 passed, 11 total
+Time:        0.842 s
 
-$ npm run lint
+$ make lint
 Done. No issues found.
 
-$ npm run build
-vite v5.0.0 building for production...
-✓ 47 modules transformed.
-dist/index.html                   0.45 kB
-dist/assets/index-DxZ9K12a.js   141.27 kB │ gzip: 45.21 kB
-✓ built in 4.8s
+$ make typecheck
+Done. No issues found.
+
+$ make pr-ready
+All checks passed.
 ```
 
 ---
@@ -80,7 +77,7 @@ $ git merge-base feat/loyalty-points origin/main
 ff4a8b2d1c03e7f9a2b8c1d4e6f3a5b2c9d8e7f1
 
 $ git merge-tree ff4a8b2d1c03e7f9a2b8c1d4e6f3a5b2c9d8e7f1 feat/loyalty-points origin/main
-# (empty — no conflict markers emitted)
+# (empty -- no conflict markers emitted)
 ```
 
 Branch can be fast-forward-merged to main. No rebase required.
@@ -89,9 +86,9 @@ Branch can be fast-forward-merged to main. No rebase required.
 
 ## Related Artifacts on Disk
 
-- Feature branch: `feat/loyalty-points` — 7 commits ahead of main
-- New files: `src/db/pointsLedger.ts`, `src/components/LoyaltyBalance.tsx`, `src/api/loyalty.ts`, three test files
-- Modified files: `src/api/orders.ts`, `src/pages/OrderConfirmation.tsx`, `src/db/schema.sql`, `docs/PROJECT_MANIFEST.md`
+- Feature branch: `feat/loyalty-points` -- 7 commits ahead of main
+- New files: `src/fired_up_pizza/services/loyalty_service.py`, `src/fired_up_pizza/db/repositories/loyalty.py`, `src/fired_up_pizza/api/routers/loyalty.py`, `src/fired_up_pizza/api/schemas/loyalty.py`, plus test files and Alembic migration
+- Modified files: `src/fired_up_pizza/services/order_service.py`, `src/fired_up_pizza/api/providers.py`, `src/fired_up_pizza/api/app.py`, `docs/PROJECT_MANIFEST.md`
 
 ---
 

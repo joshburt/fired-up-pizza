@@ -244,24 +244,20 @@ reintroduce it.
 
 ## FUP-15: Create the build configuration so the app actually runs
 
-**Priority:** P0
+**Priority:** P0 (historical -- the project has since been rebuilt on Python/FastAPI)
 
-`package.json` declares `tailwindcss`, `postcss`, `autoprefixer`, `vite`,
-`eslint`, `prettier`, and `vitest`, but no config file exists for any of them,
-and `node_modules/` has never been installed. `src/main.tsx` uses Tailwind
-utility classes while importing no CSS file, so those classes cannot compile.
-This blocks FUP-1 and every feature after it, and it contradicts the
-constitution's Article V promise that the app runs with
-`npm install && npm run dev` and nothing else.
+The original scaffold declared `package.json` with `tailwindcss`, `postcss`,
+`autoprefixer`, `vite`, `eslint`, `prettier`, and `vitest`, but no config file
+existed for any of them and `node_modules/` was never installed. The project
+has since been rebuilt on Python 3.11+ / FastAPI / SQLAlchemy 2.0 async with
+a working `Makefile`, `pyproject.toml`, and `uv.lock`. This ticket is retained
+for historical reference.
 
-**Acceptance Criteria:**
-- `npm install && npm run dev` serves the app with zero additional setup steps
-- A Tailwind config and PostCSS config exist, and a stylesheet with the Tailwind
-  directives is imported by the app entry point, so the utility classes already
-  in `src/main.tsx` render
-- `npm run lint` exits 0 (ESLint v9 requires a flat `eslint.config.js`; none exists today)
-- `npm test` exits 0 on an empty or trivial suite rather than erroring on missing config
-- `npm run build` exits 0, with `tsc` passing under `strict` and `noUncheckedIndexedAccess`
-- The verification ladder from constitution Article IV runs clean in order: lint, test, build
+**Acceptance Criteria (original, for historical context):**
+- `make install && make run` serves the app with zero additional setup steps
+- `make lint` exits 0 (ruff + black --check + isort --check)
+- `make test` exits 0 on the test suite
+- `make pr-ready` passes: format, lint, typecheck, security, test
+- The verification ladder from constitution Article IV runs clean in order
 
 **Source:** `vault/Discoveries/DISC-003-Missing-Build-Config-Files.md`; `vault/Discoveries/DISC-001-Source-Tree-Is-Scaffold-Only.md`.

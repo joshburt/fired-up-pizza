@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fired Up Pizza — Menu</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header>
+    <h1 data-testid="page-title">Fired Up Pizza</h1>
+    <p data-testid="page-subtitle">Wood-fired perfection, delivered to your door</p>
+  </header>
+
+  <main>
+    <section class="menu" data-testid="menu-section">
+      <h2>Our Menu</h2>
+      {% if pizzas %}
+      <div class="pizza-grid" data-testid="pizza-grid">
+        {% for pizza in pizzas %}
+        <article class="pizza-card" data-testid="pizza-card-{{ pizza.id }}">
+          <h3 data-testid="pizza-name-{{ pizza.id }}">{{ pizza.name }}</h3>
+          {% if pizza.description %}
+          <p class="description" data-testid="pizza-description-{{ pizza.id }}">{{ pizza.description }}</p>
+          {% endif %}
+          <p class="price" data-testid="pizza-price-{{ pizza.id }}">
+            ${{ "%.2f" % (pizza.base_price_cents / 100) }}
+          </p>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p data-testid="no-pizzas-message">No pizzas on the menu yet. Check back soon!</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Fired Up Pizza</p>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

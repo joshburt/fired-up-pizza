@@ -1,0 +1,11 @@
+#!/bin/bash
+# ──────────────────────────────────────────────────────────────────────────────
+# .githooks/pre-commit — Run `make pr-ready` before every commit.
+#
+# Escape hatch:  git commit --no-verify
+# A repeatedly flaking check gets fixed, never weakened or bypassed.
+# ──────────────────────────────────────────────────────────────────────────────
+
+set -euo pipefail
+
+make pr-ready

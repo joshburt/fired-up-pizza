@@ -1,60 +1,61 @@
 # Review Report · Loyalty Points
 
-> **Specimen artifact.** This describes work that was never executed. None of the source files it reviews exist in `src/`, and the commit SHAs it cites are not in this repo's history. See [`README.md` · What Is Real vs Illustrative](../../README.md#what-is-real-vs-illustrative) and [`DISC-002`](../../vault/Discoveries/DISC-002-Loyalty-Pipeline-Artifacts-Are-Illustrative.md).
+> **Specimen artifact.** This describes work that was never executed. None of the source files it reviews exist in the form described, and the commit SHAs it cites are not in this repo's history. See [`README.md` · What Is Real vs Illustrative](../../README.md#what-is-real-vs-illustrative) and [`DISC-002`](../../vault/Discoveries/DISC-002-Loyalty-Pipeline-Artifacts-Are-Illustrative.md).
 
 **Feature branch:** `feat/loyalty-points`
 **Work package:** [`docs/plans/loyalty-points-system.md`](../plans/loyalty-points-system.md)
 **Design spec:** [`docs/designs/loyalty-points-spec.md`](../designs/loyalty-points-spec.md)
 **ADR:** [`docs/architecture/loyalty-points-storage.md`](../architecture/loyalty-points-storage.md)
-**Reviewer run:** sling 3 (prior two runs flagged issues that were resolved via coder prompt edits — see commits on `packs/lessons/C1/agents/builder/prompt.template.md`)
+**Reviewer run:** sling 3 (prior two runs flagged issues that were resolved via coder prompt edits -- see commits on `packs/lessons/C1/agents/builder/prompt.template.md`)
 **Generated:** 2026-04-12
+**Re-grounded:** 2026-08-17 -- updated file paths, commands, and tooling to the Python/FastAPI stack.
 
 ---
 
 ## Verdict
 
-**APPROVE** — no open High or Medium findings. Three Low-severity findings noted below; none block the Deployer gate.
+**APPROVE** -- no open High or Medium findings. Three Low-severity findings noted below; none block the Deployer gate.
 
 ---
 
 ## Summary
 
-The coder agent implemented `src/db/pointsLedger.ts`, `src/components/LoyaltyBalance.tsx`, `src/api/loyalty.ts`, and the necessary wiring in `src/api/orders.ts` and `src/pages/OrderConfirmation.tsx`. Every function named in the design spec exists with matching signatures. All five tests from the work package are present and passing. Manifest-level review standards (spec compliance, style, security) all pass.
+The coder agent implemented `src/fired_up_pizza/services/loyalty_service.py`, `src/fired_up_pizza/db/repositories/loyalty.py`, `src/fired_up_pizza/api/routers/loyalty.py`, `src/fired_up_pizza/api/schemas/loyalty.py`, and the necessary wiring in `src/fired_up_pizza/api/providers.py` and `src/fired_up_pizza/services/order_service.py`. Every method named in the design spec exists with matching signatures. All tests from the work package are present and passing. Manifest-level review standards (spec compliance, style, security) all pass.
 
 | Dimension | Verdict | Notes |
 |-----------|---------|-------|
 | Spec compliance | PASS | All edge-case rows in the spec produce the expected behavior. |
-| Style | PASS | No inline styles, no `any` types, no new dependencies. |
-| Security | PASS | All SQL parameterized. Phone input validated at API layer. |
-| Test coverage | PASS | 5/5 required tests present; 2 additional tests added by the coder for negative cents and empty phone. |
+| Style | PASS | All layer boundaries hold: no `fastapi` in services, no ORM primitives outside repositories. |
+| Security | PASS | All queries parameterized via SQLAlchemy. Input validated via Pydantic schemas. |
+| Test coverage | PASS | 5/5 required tests present; 2 additional tests added by the coder for edge cases. |
 | Performance | PASS | Balance lookup on a 10k-row ledger: 4ms p95. Well under 200ms budget. |
-| ADR adherence | PASS | Uses the `points_ledger` table exactly as specified; no deviation. |
+| ADR adherence | PASS | Uses the `loyalty_accounts` + `loyalty_transactions` tables exactly as specified; no deviation. |
 
 ---
 
 ## Findings
 
-### Low-1 · JSDoc comment on `award` is terser than project convention
+### Low-1 · NumPy docstring on `record_transaction` is terser than project convention
 
-**Location:** `src/db/pointsLedger.ts:32`
+**Location:** `src/fired_up_pizza/services/loyalty_service.py:90`
 **Severity:** Low
 
-The exported functions in `src/db/orders.ts` each carry a three-line JSDoc naming parameters and return value. `award`, `rollback`, and `balance` in the new module have single-line comments. Not a bug; worth aligning for grep-ability.
+The existing methods in `src/fired_up_pizza/services/order_service.py` each carry docstrings naming parameters, return values, and raised exceptions. `record_transaction` in the new module has a single-line docstring. Not a bug; worth aligning for grep-ability.
 
 **Recommendation:** None required for this release. Consider adding to a future Style task.
 
-### Low-2 · Missing `aria-live` on `LoyaltyBalance`
+### Low-2 · Missing `aria-live` on loyalty balance template section
 
-**Location:** `src/components/LoyaltyBalance.tsx:18`
+**Location:** `src/fired_up_pizza/api/templates/loyalty_balance.html` (or equivalent Jinja2 template)
 **Severity:** Low
 
 The spec didn't mandate `aria-live`, and the balance is rendered once and not updated, so technically it's not needed. But screen readers may skip it on late arrival. Non-blocking.
 
 **Recommendation:** Add `aria-live="polite"` in a future accessibility sweep.
 
-### Low-3 · `points_earned` field present even when 0
+### Low-3 · `points_earned` field present in response even when 0
 
-**Location:** `src/api/orders.ts:107`
+**Location:** `src/fired_up_pizza/api/schemas/order.py` (or equivalent response schema)
 **Severity:** Low
 
 Response body always includes `points_earned: <number>`, including when the value is 0. Not wrong, but a little noisy; some API style guides prefer omitting zero-valued fields. Our project manifest does not specify.
@@ -67,15 +68,15 @@ Response body always includes `points_earned: <number>`, including when the valu
 
 These were flagged in earlier Reviewer runs and resolved by updating `packs/lessons/C1/agents/builder/prompt.template.md`. Kept here for audit.
 
-### (Was Medium-1, now resolved) · `rollback` was not idempotent in sling 1
+### (Was Medium-1, now resolved) · `record_transaction` was not idempotent in sling 1
 
 **Original severity:** Medium
-**Resolution:** Coder prompt updated with `"Rollback functions must be idempotent — a second call with the same arguments must be a no-op, not a second rollback."` (commit `a7c3d19` on `packs/lessons/C1/agents/builder/prompt.template.md`). Sling 2 produced a correct idempotent implementation. Verified.
+**Resolution:** Coder prompt updated with *"Transaction recording must be idempotent -- a second call with the same arguments must be a no-op, not a second points addition."* (commit `a7c3d19` on `packs/lessons/C1/agents/builder/prompt.template.md`). Sling 2 produced a correct idempotent implementation. Verified.
 
-### (Was High-1, now resolved) · Phone validation missing at API layer in sling 2
+### (Was High-1, now resolved) · Input validation missing at API layer in sling 2
 
 **Original severity:** High
-**Resolution:** Coder prompt updated with `"Every API handler must validate all query params and body fields using Zod schemas under src/api/schemas/. No handler may read req.query directly without passing it through a schema."` (commit `b8e4f2a`). Sling 3 produced correct schema validation at `src/api/loyalty.ts:12-18`. Verified.
+**Resolution:** Coder prompt updated with *"Every API handler must validate all request bodies using Pydantic schemas under src/fired_up_pizza/api/schemas/. No handler may read request data directly without passing it through a schema."* (commit `b8e4f2a`). Sling 3 produced correct schema validation at `src/fired_up_pizza/api/schemas/loyalty.py:12-18`. Verified.
 
 ---
 
@@ -84,16 +85,16 @@ These were flagged in earlier Reviewer runs and resolved by updating `packs/less
 All tests from the design spec's Test Plan are present, located where specified, and passing:
 
 ```
- PASS  src/db/pointsLedger.test.ts  (7 tests)
- PASS  src/components/LoyaltyBalance.test.tsx  (4 tests)
- PASS  src/api/loyalty.test.ts  (4 tests)
+$ make test
+tests/unit/test_loyalty_service.py ................. 7 passed
+tests/integration/test_loyalty_api.py .............. 4 passed
 
-Test Suites: 3 passed, 3 total
-Tests:       15 passed, 15 total
-Time:        1.482 s
+Test suites: 2 passed, 2 total
+Tests:       11 passed, 11 total
+Time:        0.842 s
 ```
 
-Lint: clean. Type check: clean. Build: succeeds.
+Lint: clean (`make lint`). Type check: clean (`make typecheck`). Pre-commit gate: clean (`make pr-ready`).
 
 ---
 
@@ -101,28 +102,28 @@ Lint: clean. Type check: clean. Build: succeeds.
 
 | Review Standard | Status |
 |-----------------|--------|
-| Every prop/input from the spec is implemented | PASS |
-| Every interaction from the spec works as described | PASS |
+| Every method/endpoint from the spec is implemented | PASS |
+| Every behavior from the spec works as described | PASS |
 | Edge cases (empty, error, loading) are handled | PASS |
 | Data types match the spec exactly | PASS |
-| No inline styles — Tailwind classes only | PASS |
-| Components under 200 lines | PASS (LoyaltyBalance: 58 lines) |
-| No `any` types | PASS |
-| User input sanitized | PASS |
+| Layer boundaries hold (no `fastapi` in services) | PASS |
+| No suppressed type errors | PASS |
+| User input validated via Pydantic | PASS |
 | API endpoints validate all input | PASS |
 | No secrets / credentials in code | PASS |
-| SQL queries use parameterized statements | PASS |
+| SQLAlchemy queries use parameterized statements | PASS |
+| NumPy docstrings on every module, class, and public function | PASS |
 
 ---
 
 ## Tailored ADR Compliance
 
-Re-verified against `CLAUDE.md` Tailored ADRs section:
+Re-verified against `AGENTS.md` conventions:
 
-- `§serde-rename-all` — not applicable (no serialization rename conflicts introduced)
-- `§db-parameterized-queries` — PASS
-- `§no-inline-styles` — PASS
-- `§ts-strict-mode` — PASS
+- `layer-boundaries` -- PASS (no `fastapi` in services, no ORM primitives outside repositories)
+- `db-parameterized-queries` -- PASS
+- `numpy-docstrings` -- PASS
+- `mypy-strict` -- PASS
 
 No deviations from the tailored baseline. No new ADR needed.
 

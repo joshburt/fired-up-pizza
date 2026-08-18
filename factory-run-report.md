@@ -9,15 +9,23 @@
 **Final stage reached:** Deployer (release gate emitted)
 **Branch:** `feat/order-history`
 
+> **Note on stack:** This run report describes the order-history feature as it was
+> scoped under the original React/TypeScript/Express stack. The project has since
+> been rebuilt on Python 3.11+ / FastAPI / SQLAlchemy 2.0 async. The pipeline
+> structure, artifact paths, and agent roles remain identical; the specific file
+> paths and commands would now be `src/fired_up_pizza/api/routers/` (FastAPI
+> routes), `src/fired_up_pizza/services/` (business logic), `src/fired_up_pizza/db/repositories/` (data access),
+> `make test` (pytest), and `make pr-ready` (full gate).
+
 ---
 
 ## Feature
 
-**Order history page** — Customers can view their past orders by entering their phone number. Each order shows the item list with customizations, order total, date, and final status. The page lists orders in reverse chronological order and shows "no orders found" when the phone number has no matches.
+**Order history page** — Customers can view their past orders by entering their email address. Each order shows the item list with customizations, order total, date, and final status. The page lists orders in reverse chronological order and shows "no orders found" when the email has no matches.
 
 Chosen as the capstone feature because:
-- It touches three layers (DB query, API handler, page component) without architectural drift from prior loyalty work
-- It has one genuine open question (pagination strategy for phone numbers with many orders) for the Architect
+- It touches three layers (repository query, service method, API handler + template) without architectural drift from prior loyalty work
+- It has one genuine open question (pagination strategy for customers with many orders) for the Architect
 - The acceptance criteria from FUP-6 are specific enough to test
 
 ---
@@ -29,7 +37,7 @@ Chosen as the capstone feature because:
 | Plan | planner | PASS | `docs/plans/order-history-page.md` | 1 | None |
 | Architect | architect | PASS | `docs/architecture/0002-order-history-pagination.md` | 2 | Architect prompt: added rule *"List ≥3 storage or access-pattern alternatives when a scaling question exists. One-option ADRs are rejected."* |
 | Design | designer | PASS | `docs/designs/order-history-spec.md` | 1 | None |
-| Code | coder | PASS | `src/pages/OrderHistoryPage.tsx`, `src/api/orderHistory.ts`, `src/db/orderHistory.ts` + tests | 2 | Coder prompt: added rule *"Pagination helpers must accept `cursor` as `string \| null`, not `number`. Never rely on sequential numeric offsets for ordered lists."* |
+| Code | coder | PASS | `src/fired_up_pizza/api/routers/order_history.py`, `src/fired_up_pizza/services/order_history_service.py`, `src/fired_up_pizza/db/repositories/order_history.py` + tests | 2 | Coder prompt: added rule *"Pagination helpers must accept `cursor` as `string \| null`, not `int`. Never rely on sequential numeric offsets for ordered lists."* |
 | Review | reviewer | PASS (APPROVE, 2 Low findings) | `docs/reviews/order-history-review.md` | 1 | None |
 | Deploy | deployer | PASS (6/6 required) | `docs/releases/order-history-gate.md` | 1 | None |
 
@@ -49,7 +57,7 @@ Chosen as the capstone feature because:
 | 00:32 | Designer emitted `docs/designs/order-history-spec.md`. Slung to Coder. |
 | 00:48 | Coder sling 1 failed a test: cursor was typed as `number` instead of `string \| null`. Coder prompt edited; `git reset --hard HEAD`; re-slung. |
 | 00:59 | Coder sling 2 clean. 12/12 tests passing. Feature branch pushed. Slung to Reviewer. |
-| 01:08 | Reviewer emitted `docs/reviews/order-history-review.md` — APPROVE with 2 Low findings (JSDoc terseness, missing `aria-busy` during fetch). Human gate approved at 01:10. |
+| 01:08 | Reviewer emitted `docs/reviews/order-history-review.md` -- APPROVE with 2 Low findings (NumPy docstring terseness, missing `aria-busy` during fetch). Human gate approved at 01:10. |
 | 01:18 | Deployer emitted `docs/releases/order-history-gate.md` — PASS (6/6 required). |
 
 ---
@@ -109,9 +117,9 @@ When should an ADR reject an option outright vs. document it as a trade-off? The
 - `docs/plans/order-history-page.md`
 - `docs/architecture/0002-order-history-pagination.md`
 - `docs/designs/order-history-spec.md`
-- `src/pages/OrderHistoryPage.tsx` + tests
-- `src/api/orderHistory.ts` + tests
-- `src/db/orderHistory.ts` + tests
+- `src/fired_up_pizza/api/routers/order_history.py` + tests
+- `src/fired_up_pizza/services/order_history_service.py` + tests
+- `src/fired_up_pizza/db/repositories/order_history.py` + tests
 - `docs/reviews/order-history-review.md`
 - `docs/releases/order-history-gate.md`
 - `DECISIONS.md` — two new entries

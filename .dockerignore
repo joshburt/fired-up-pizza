@@ -1,0 +1,5 @@
+*
+!src/fired_up_pizza/
+!pyproject.toml
+!README.md
+!alembic.ini

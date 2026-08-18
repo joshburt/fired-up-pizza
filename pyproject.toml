@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fired-up-pizza"
+version = "0.1.0"
+description = "Reference project for the Software Factory Intensive — a pizza-ordering app built with FastAPI"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.34,<1",
+    "pydantic>=2,<3",
+    "pydantic-settings>=2,<3",
+    "sqlalchemy[asyncio]>=2.0,<3",
+    "alembic>=1.14,<2",
+    "aiosqlite>=0.20,<1",
+    "asyncpg>=0.30,<1",
+    "jinja2>=3.1,<4",
+    "httpx>=0.28,<1",
+    "structlog>=25,<26",
+    "python-multipart>=0.0.18,<1",
+]
+
+[project.scripts]
+fup = "fired_up_pizza.__main__:main"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.9,<1",
+    "black>=25,<26",
+    "isort>=6,<7",
+    "mypy>=1.15,<2",
+    "bandit>=1.8,<2",
+    "pytest>=8,<9",
+    "pytest-asyncio>=0.25,<1",
+    "pytest-cov>=6,<7",
+    "pytest-playwright>=0.7,<1",
+    "commitizen>=4,<5",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B", "C4", "I", "N", "UP", "ASYNC", "RUF", "D"]
+ignore = ["E501", "B008", "D205"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"migrations/**" = ["D"]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 88
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+enable_error_code = ["ignore-without-code", "possibly-undefined", "redundant-expr"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-v --cov=fired_up_pizza --cov-report=term-missing --cov-branch"
+markers = [
+    "system: requires a running container stack (PostgreSQL + API)",
+    "ui: requires a running stack and a Playwright browser",
+]
+
+[tool.coverage.run]
+source = ["fired_up_pizza"]
+
+[tool.coverage.report]
+# fail_under is a ratchet: it may only ever increase, never decrease.
+fail_under = 70
+
+[tool.bandit]
+skips = []
+
+[tool.commitizen]
+tag_format = "v$version"

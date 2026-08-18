@@ -1,4 +1,44 @@
 <!--
+Sync Impact Report (v2.0.0 → v2.1.0)
+=====================================
+Version change: 2.0.0 → 2.1.0 (MINOR — materially expanded guidance)
+Rationale: The project's tech stack was rebuilt from React/TypeScript/Vite/
+  Tailwind/Express/better-sqlite3/Vitest to Python 3.11+ / FastAPI /
+  SQLAlchemy 2.0 async / Alembic / Pydantic v2 / pytest. The constitution's
+  Technology & Domain Constraints, Articles II, III, IV, V, and Development
+  Workflow section all referenced the old stack and were updated to reflect
+  the new one. See the project's AGENTS.md and docs/PROJECT_MANIFEST.md for
+  the current stack table.
+Modified principles:
+  - II. Type & Style Discipline — TypeScript/React/Tailwind rules replaced with
+    mypy strict, ruff, black, isort, layer-boundary, and NumPy-docstring rules.
+  - III. Monetary & Data Integrity — better-sqlite3 parameterized-SQL rule
+    replaced with SQLAlchemy 2.0 async ORM rule; phone-number rule replaced
+    with email-address rule.
+  - IV. Quality Gates Before Merge — npm/lint/test/build ladder replaced with
+    make format/lint/typecheck/security/test ladder.
+  - V. Minimal Surface Area — npm install && npm run dev replaced with
+    make install && make run.
+  - Technology & Domain Constraints — full stack table rewritten.
+  - Development Workflow — kebab-case/React naming replaced with
+    snake_case/layer-based naming; server paths updated.
+Added sections: none
+Removed sections: none
+Templates / docs propagated:
+  - ✅ docs/PROJECT_MANIFEST.md — full rewrite to ENGINEERING_STANDARD.md template
+  - ✅ docs/PROJECT_OVERVIEW.md — languages/frameworks updated
+  - ✅ docs/SOFTWARE_FACTORY_MANIFEST.md — tech stack, agent prompts, quality gates updated
+  - ✅ AGENTS.md — commands, conventions, structure, known open items updated
+  - ✅ README.md — quickstart, artifact layout, reference deliverables updated
+  - ✅ All loyalty-points example artifacts — re-grounded for Python/FastAPI
+  - ✅ docs/factory-wiring.md, docs/gates/, docs/feedback/, feedback-loops/ — updated
+  - ✅ factory-run-report.md, workflow-card.md, tickets.md — updated
+  - ✅ vault/ — no changes needed (historical records document the old stack)
+  - ⚠ .opencode/commands/ — no changes needed (system command templates)
+Follow-up TODOs: none.
+-->
+
+<!--
 Sync Impact Report (v1.2.0 → v2.0.0)
 =====================================
 Version change: 1.2.0 → 2.0.0 (MAJOR — backward-incompatible principle
@@ -203,34 +243,28 @@ changes persist.
 
 ### II. Type & Style Discipline
 
-TypeScript strict mode is required project-wide, including
-`noUncheckedIndexedAccess`; array/object index access yields `T | undefined`
-and MUST be handled explicitly — narrowed, defaulted, or asserted with a
-justified non-null assertion — never suppressed. `any` is permitted only with
-an inline justification comment. React components are functional and
-hooks-based — no class components, no external state manager; component and
-cross-component state MUST use React hooks and Context. Styling uses Tailwind
-utility classes exclusively; no inline `style={}` attributes. If a needed
-utility does not exist, extend `tailwind.config.ts` rather than inlining a
-style.
+mypy strict mode is required project-wide; every suppression MUST carry an
+error code (`# type: ignore[arg-type]`) and a justification. `Any` is
+permitted only with an inline justification. Layer boundaries are enforced:
+no `fastapi` import inside `services/`, no ORM query primitive outside
+`db/repositories/`, no Pydantic model outside `api/schemas/`. NumPy-style
+docstrings are required on every module, class, and public function (enforced
+by ruff `D`). Code is formatted by black + isort (line length 88) and linted
+by ruff.
 
-**Rationale**: A single styling and typing discipline keeps a small codebase
+**Rationale**: A single typing and formatting discipline keeps a small codebase
 maintainable across many independent agent-driven changes, and catches
-category errors (e.g., treating a price as a float, or an out-of-bounds array
-access) at compile time rather than at runtime in front of a customer.
+category errors (e.g., treating a price as a float, an out-of-bounds access)
+at type-check time rather than at runtime in front of a customer.
 
 ### III. Monetary & Data Integrity (NON-NEGOTIABLE)
 
 Prices are stored and manipulated as integer cents everywhere in code. They
-are converted to a dollar display string only at the render boundary, using
-the project's `formatCents` helper — `parseFloat` MUST NOT be called on a
-price field. Order pricing is recomputed from `MenuItem` + `Topping` at
-display time; unit prices are never cached on `OrderItem`. All SQL access
-uses `better-sqlite3`'s parameterized form (`db.prepare('... WHERE x = ?').all(x)`);
-string-interpolated or string-concatenated queries are forbidden, including in
-helpers. Dynamic column/table names must go through an explicit allow-list
-lookup, never string concatenation. Phone numbers are normalized and validated
-before being used as customer identity, and MUST NOT appear in client logs or
+are converted to a dollar display string only at the display boundary -- never
+divide by 100 in a service or repository. Order pricing is recorded as
+`unit_price_cents` on `OrderItem` at order placement. All database access
+uses SQLAlchemy 2.0 async ORM queries; raw SQL and string-interpolated queries
+are forbidden. Customer email addresses MUST NOT appear in client logs or
 error messages.
 
 **Rationale**: Money and customer PII are the two categories of bug this
@@ -243,15 +277,14 @@ mistakes that have already recurred in this project's history (see
 
 All work happens on feature branches (`<slug>-<feature>`); never commit
 directly to `main`. Commits follow Conventional Commits (`feat:`, `fix:`,
-`docs:`, `refactor:`, `test:`, `chore:`). Verification runs in a fixed order —
-`npm run lint` → `npm test` → `npm run build` — cheapest and fastest-feedback
-check first; `build` runs `tsc` first, so it also doubles as the strict-mode
-typecheck gate and there is no separate `type-check` script. Before a branch
-is eligible for release: the ordered verification ladder passes on a clean
-checkout, the app boots via `npm install && npm run dev` with zero extra setup
-steps, and a Reviewer report exists in `docs/reviews/` containing no `High`
-severity findings. A Designer spec for the feature must be committed to
-`docs/designs/` before the release gate can pass.
+`docs:`, `refactor:`, `test:`, `chore:`). Verification runs in a fixed order --
+`make format` -> `make lint` -> `make typecheck` -> `make security` -> `make test`
+-- cheapest and fastest-feedback check first. Before a branch is eligible for
+release: the ordered verification ladder passes on a clean checkout, the app
+boots via `make install && make run` with zero extra setup steps, and a
+Reviewer report exists in `docs/reviews/` containing no `High` severity
+findings. A Designer spec for the feature must be committed to `docs/designs/`
+before the release gate can pass.
 
 **Rationale**: These are exactly the checks in `docs/PROJECT_MANIFEST.md`'s
 Release Criteria — restating them here makes them constitutional, not just
@@ -260,11 +293,11 @@ them out of order to get a faster false-green.
 
 ### V. Minimal Surface Area
 
-The MVP runs on a single machine with `npm install && npm run dev` and no
+The MVP runs on a single machine with `make install && make run` and no
 other setup. New work MUST NOT introduce: online payment processing, SMS/push
 notifications, multi-location support, an external auth provider, an external
 database server, real-time infrastructure (websockets/SSE), or container/cloud
-deployment tooling — unless the manifest's Constraints section is first
+deployment tooling -- unless the manifest's Constraints section is first
 amended to lift that specific restriction. When a feature request or bead is
 ambiguous about scope or which files to touch, the agent MUST stop and ask a
 clarifying question rather than inferring scope by inventing new files or
@@ -335,34 +368,35 @@ re-losing that reasoning.
 
 ## Technology & Domain Constraints
 
-Stack: React 18 + TypeScript (Vite), Tailwind CSS, React hooks + Context (no
-external state manager), React Router v6, Node.js + Express REST API, SQLite
-via `better-sqlite3`, Vitest + React Testing Library, ESLint + Prettier. See
-`docs/PROJECT_MANIFEST.md` § Tech Stack for the authoritative table; this
-constitution does not duplicate version pins.
+Stack: Python 3.11+ / FastAPI, Jinja2 server-rendered templates, plain CSS +
+vanilla JS (no bundler), SQLAlchemy 2.0 async ORM, SQLite for dev/test and
+PostgreSQL for production, Alembic migrations, Pydantic v2, pydantic-settings,
+structlog, pytest + pytest-asyncio, Playwright, ruff + black + isort + mypy +
+bandit, GNU Make, Docker multi-stage. See `docs/PROJECT_MANIFEST.md` Tech Stack
+for the authoritative table; this constitution does not duplicate version pins.
 
-Domain model rules that code MUST match (see manifest § Domain Model):
+Domain model rules that code MUST match (see manifest Domain Model):
 
-- Order status transitions are linear only: `placed → preparing → ready →
+- Order status transitions are linear only: `placed -> preparing -> ready ->
   delivered`. `cancelled` is reachable from any non-terminal state.
-  Backtracking (e.g. `ready → preparing`) is out of scope — staff cancel and
+  Backtracking (e.g. `ready -> preparing`) is out of scope -- staff cancel and
   re-create instead.
-- `Customer` and `Staff` are not separate entities for the MVP; a customer is
-  identified solely by phone number, and staff access is role-only.
-- API routes follow `/api/v1/<resource>` (e.g. `/api/v1/orders`).
+- Customers are identified by `customer_id` (FK to `customers.id`), keyed by
+  email address.
+- API routes follow `/v1/<resource>` (e.g. `/v1/orders`).
 
 ## Development Workflow
 
-- File naming: kebab-case for non-component files, PascalCase for React
-  components; test files are co-located with `.test.ts` / `.test.tsx` suffix.
+- File naming: `snake_case.py` for modules; one model per file, one repository
+  per entity, one router per resource. Test files live in `tests/<tier>/test_<module>.py`.
 - Review findings use the manifest's severity scale (Low / Medium / High);
   spec compliance, style, and security checks in
-  `docs/PROJECT_MANIFEST.md` § Review Standards are the Reviewer stage's
+  `docs/PROJECT_MANIFEST.md` Review Standards are the Reviewer stage's
   checklist and MUST be applied verbatim, not reinterpreted per-feature.
-  Every shipped behavior must map to a bullet in the Designer's spec — no
+  Every shipped behavior must map to a bullet in the Designer's spec -- no
   scope creep without an updated spec.
-- API route handlers stay thin; business logic lives in `src/server/lib/` or
-  `src/server/db/`.
+- API route handlers stay thin; business logic lives in `services/` and
+  `db/repositories/`.
 - Complexity that violates a principle above (e.g., an added external
   service, a cached price field) MUST be justified in the plan's Complexity
   Tracking table with the specific need and why the simpler alternative was
@@ -394,4 +428,4 @@ constitution is the higher-level authority `AGENTS.md` must not contradict.
 entry point resolves to the same content — it MUST NOT be replaced with a
 second, hand-maintained copy.
 
-**Version**: 2.0.0 | **Ratified**: 2026-08-17 | **Last Amended**: 2026-08-17
+**Version**: 2.1.0 | **Ratified**: 2026-08-17 | **Last Amended**: 2026-08-17

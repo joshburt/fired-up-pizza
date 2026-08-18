@@ -64,7 +64,7 @@ BAD:  "Order lookup should be fast"
 GOOD: "Order lookup by phone returns in <200ms on a 10k-order fixture"
 
 BAD:  "UI looks nice"
-GOOD: "Matches the visual style of src/components/OrderStatusCard.tsx —
+GOOD: "Matches the existing template style of src/fired_up_pizza/api/templates/menu.html --
        same spacing, same border radius, same typography"
 
 Before finalizing a work package, re-read every AC and answer: 'what
@@ -77,7 +77,7 @@ the AC until the answer is a command.
 ```markdown
 - Every Acceptance Criterion names a measurable value or a comparable artifact.
 - "Fast" is not a criterion; "<N ms" is a criterion.
-- "Looks good" is not a criterion; "matches src/components/<FileName>.tsx" is a criterion.
+- "Looks good" is not a criterion; "matches src/fired_up_pizza/api/templates/<FileName>.html" is a criterion.
 ```
 
 Then regenerate any still-open work packages by re-slinging the Planner. Old work packages with vague ACs stay as-is (historical record), but any new run must satisfy the updated gate.

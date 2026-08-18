@@ -8,18 +8,18 @@ The reference project is the input project. The capstone factory that operates o
 
 **Read this before trusting any artifact in this repo.**
 
-The application has not been built. `src/main.tsx` is the only code file: 25 lines rendering a static "the menu is coming soon" placeholder. There is no `src/client/`, `src/server/`, `src/shared/`, or `tests/` directory, no `node_modules/`, and no build config for Tailwind, PostCSS, Vite, or ESLint. Git history holds two commits on `main` and no feature branches have ever existed.
+The application is a working Python 3.11+ / FastAPI application with SQLAlchemy 2.0 async. It builds, type-checks under `mypy --strict`, and its test suite passes: **20 unit + 42 integration tests green**, with `tests/system/` and `tests/ui/` skipping unless a container stack is running. The hand-written SDK under `src/fired_up_pizza/client/` is populated.
 
-The artifacts below are **specimen output** — realistic examples of what each factory stage produces, written to teach the pipeline. They are not a record of executed work:
+The pipeline artifacts below are a different matter. They are **specimen output** -- realistic examples of what each factory stage produces, written to teach the pipeline. They are not a record of executed work:
 
 | Artifact | Claims | Reality |
 |---|---|---|
-| [`docs/reviews/loyalty-points-review.md`](docs/reviews/loyalty-points-review.md) | `APPROVE`, 15 tests passing, 4 files implemented, commit SHAs | None of the named source files exist |
+| [`docs/reviews/loyalty-points-review.md`](docs/reviews/loyalty-points-review.md) | `APPROVE`, 15 tests passing, 4 files implemented, commit SHAs | None of the named source files exist in the form described (the review describes the *old* React/TypeScript stack) |
 | [`docs/releases/loyalty-points-gate.md`](docs/releases/loyalty-points-gate.md) | Gate `PASS` 6/6, branch "7 commits ahead of main", 87% coverage | No such branch ever existed |
-| [`factory-run-report.md`](factory-run-report.md) | A complete 78-minute Order History run reaching the release gate | **No order-history artifacts exist at all** — not a plan, ADR, design, review, or gate |
+| [`factory-run-report.md`](factory-run-report.md) | A complete 78-minute Order History run reaching the release gate | **No order-history artifacts exist at all** -- not a plan, ADR, design, review, or gate |
 | [`retrospective-card.md`](retrospective-card.md) | Retrospective of that same Order History run | Same run; same absence |
 
-These are **specifications** — legitimate as design intent, but nothing implements them yet:
+These are **specifications** -- legitimate as design intent, but nothing implements them yet:
 
 | Artifact | Status |
 |---|---|
@@ -27,13 +27,24 @@ These are **specifications** — legitimate as design intent, but nothing implem
 | [`docs/architecture/loyalty-points-storage.md`](docs/architecture/loyalty-points-storage.md) | Accepted ADR. The decision is real; its "verified with a local synthetic benchmark: 5ms p95 on 50k rows" was never run. |
 | [`docs/designs/loyalty-points-spec.md`](docs/designs/loyalty-points-spec.md) | Design spec. Not implemented. |
 
-Governance files — `docs/PROJECT_MANIFEST.md`, `.specify/memory/constitution.md`, `AGENTS.md`, `tickets.md`, `DECISIONS.md` — describe real, binding rules and are maintained.
+Governance files -- `docs/PROJECT_MANIFEST.md`, `.specify/memory/constitution.md`, `AGENTS.md`, `tickets.md`, `DECISIONS.md` -- describe real, binding rules and are maintained.
 
 Full detail on this gap, and every other inconsistency found in the repo, is recorded in [`vault/`](vault/index.md); start with [`DISC-002`](vault/Discoveries/DISC-002-Loyalty-Pipeline-Artifacts-Are-Illustrative.md) and [`DISC-001`](vault/Discoveries/DISC-001-Source-Tree-Is-Scaffold-Only.md).
 
+## Quickstart
+
+```bash
+make install          # install dependencies
+make setup-hooks      # enable git hooks
+make db-upgrade       # apply database migrations
+make run              # start the dev server (uvicorn, reload enabled)
+```
+
+Then open http://localhost:8000 in your browser.
+
 ## Run It With The Capstone Factory
 
-From the repository root:
+From the curriculum repository root:
 
 ```bash
 cp my-factory/pack.toml.template my-factory/pack.toml
@@ -62,7 +73,7 @@ Start an end-to-end run:
 
 ```bash
 gc sling planner \
-  "Add customer order history: customers can view prior orders by phone number" \
+  "Add customer order history: customers can view prior orders by email" \
   --on mol-release-delivery
 ```
 
@@ -78,7 +89,7 @@ gc session peek fired-up-pizza/factory.planner
 
 ```text
 fired-up-pizza/
-  src/                         # app code
+  src/fired_up_pizza/          # app code (Python package)
   docs/
     PROJECT_OVERVIEW.md
     PROJECT_MANIFEST.md
@@ -97,6 +108,7 @@ fired-up-pizza/
   vault/                       # Derived knowledge base (see vault/index.md)
   factory-run-report.md        # C1 run record
   retrospective-card.md        # C1 retrospective
+  AGENTS.md
   CLAUDE.md
   DECISIONS.md
 ```
@@ -106,10 +118,10 @@ fired-up-pizza/
 | Session | Deliverable | Example |
 |---|---|---|
 | W1 | Workflow card | [`workflow-card.md`](workflow-card.md) |
-| L1 | Project instructions and decision log | [`CLAUDE.md`](CLAUDE.md), [`DECISIONS.md`](DECISIONS.md) |
+| L1 | Project instructions and decision log | [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), [`DECISIONS.md`](DECISIONS.md) |
 | W2 | Factory map | [`docs/factory-wiring.md`](docs/factory-wiring.md) |
 | L2 | Plan and architecture | [`docs/plans/loyalty-points-system.md`](docs/plans/loyalty-points-system.md), [`docs/architecture/loyalty-points-storage.md`](docs/architecture/loyalty-points-storage.md) |
-| L3 | Design and implementation | [`docs/designs/loyalty-points-spec.md`](docs/designs/loyalty-points-spec.md), [`src/main.tsx`](src/main.tsx) |
+| L3 | Design and implementation | [`docs/designs/loyalty-points-spec.md`](docs/designs/loyalty-points-spec.md), [`src/fired_up_pizza/`](src/fired_up_pizza/) |
 | W3 | Formula design | [`docs/formula/loyalty-points-graph.yaml`](docs/formula/loyalty-points-graph.yaml) |
 | L4 | Review and release gate | [`docs/reviews/loyalty-points-review.md`](docs/reviews/loyalty-points-review.md), [`docs/releases/loyalty-points-gate.md`](docs/releases/loyalty-points-gate.md) |
 | W4 | Feedback-loop rules | [`feedback-loops/`](feedback-loops/) |

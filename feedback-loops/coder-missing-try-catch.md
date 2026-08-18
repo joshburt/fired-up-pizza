@@ -25,12 +25,13 @@ Append the following to the Coder's Error Handling rules:
 
 ```markdown
 Every `async` function that is exported or registered as a handler
-(Express route, React event handler, React Query mutation fn) must
-wrap its body in `try`/`catch`. The `catch` block must either:
-  (a) re-throw as a typed error with the same name + a `cause` field, or
-  (b) log with `console.error` and return a typed failure response.
+(FastAPI route, asyncio task) must wrap its body in `try`/`catch` or
+rely on the registered exception handlers in
+`api/exception_handlers.py`. The `catch` block must either:
+  (a) re-raise as a typed domain error from `errors.py`, or
+  (b) log with `structlog` and return a typed failure response.
 
-Never let an async function leak an unhandled rejection. The Reviewer
+Never let an async function leak an unhandled exception. The Reviewer
 will flag any `async` handler without an explicit `catch` as High
 severity.
 ```

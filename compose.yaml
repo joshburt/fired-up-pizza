@@ -1,0 +1,39 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# compose.yaml — App + PostgreSQL
+# ──────────────────────────────────────────────────────────────────────────────
+
+services:
+  app:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      APP_DATABASE_URL: postgresql+asyncpg://fup:fup@postgres:5432/fup
+      APP_DEBUG: "false"
+      APP_LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fup
+      POSTGRES_PASSWORD: fup
+      POSTGRES_DB: fup
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fup -d fup"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  pgdata:

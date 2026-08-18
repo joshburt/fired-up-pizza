@@ -1,117 +1,264 @@
 # Project Manifest: Fired Up Pizza
 
+> This manifest is the contract between your project and your agents. Each agent reads
+> the section it treats as authoritative: **Tech Stack** -> Architect, **Domain Model**
+> -> Designer, **Conventions** -> Builder, **Review Standards** -> Reviewer, **Release
+> Criteria** -> Release Gate, and the whole manifest -> Planner.
+>
+> The **Tech Stack**, **Conventions**, **Review Standards**, and **Release Criteria**
+> sections are pre-filled from the binding
+> [`ENGINEERING_STANDARD.md`](ENGINEERING_STANDARD.md). Do not weaken them. Fill in the
+> sections describing *your* project: Overview, Project Structure, Domain Model,
+> Constraints, Task Inputs, Services to Connect, and Success Criteria.
+
 ## Overview
 
-Fired Up Pizza is a web application for a small neighborhood pizza restaurant. Customers browse the menu, customize pizzas (size, crust, toppings), place an order against their phone number, and track it through `placed → preparing → ready → delivered`. Staff use the same application to manage menu items, watch the live order queue, and advance order status as pizzas move through the kitchen. The MVP replaces a phone-only workflow that loses orders and leaves customers in the dark, and is intentionally lean enough to run on a single machine via `npm install && npm run dev` — no cloud, no payment processor, no external auth.
+Fired Up Pizza is a web application for a small neighborhood pizza restaurant. Customers browse the menu, place an order, and track it through `placed -> preparing -> ready -> delivered`. Staff use the same application to manage menu items, watch the live order queue, and advance order status as pizzas move through the kitchen. The MVP replaces a phone-only workflow that loses orders and leaves customers in the dark. It runs on a single machine via `make install && make run` -- no cloud, no payment processor, no external auth.
 
 ## Tech Stack
 
-| Layer    | Technology                          | Notes                                             |
-|----------|-------------------------------------|---------------------------------------------------|
-| Frontend | React 18 + TypeScript               | Vite build tooling                                |
-| Styling  | Tailwind CSS                        | Utility-first, no component library, no inline styles |
-| State    | React hooks + Context               | No external state manager                         |
-| Routing  | React Router v6                     | Customer-facing + staff dashboard share routes    |
-| Backend  | Node.js + Express                   | REST API                                          |
-| Database | SQLite via `better-sqlite3`         | Single file, zero external DB server              |
-| Testing  | Vitest + React Testing Library      | Unit + component tests                            |
-| Linting  | ESLint + Prettier                   | TypeScript strict mode required                   |
+| Layer | Technology | Notes |
+|---|---|---|
+| Language | Python `>=3.11,<3.14` | exact version pinned in `.python-version` |
+| Web framework | FastAPI | `create_app()` factory; never a module-level app |
+| Templates | Jinja2 | server-rendered; no SPA framework |
+| Static assets | plain CSS + vanilla JS | no bundler, no build step |
+| Validation / schemas | Pydantic v2 | HTTP boundary only, never in services |
+| Configuration | pydantic-settings v2 | `BaseSettings`, `frozen=True`, `APP_` env prefix |
+| ORM | SQLAlchemy 2.0 (async) | `Mapped` / `mapped_column` typed style |
+| Migrations | Alembic | async `env.py`, autogenerate from `Base.metadata` |
+| Database | SQLite (dev + test), PostgreSQL (production) | one `DATABASE_URL`; models stay dialect-agnostic |
+| Server | `uvicorn[standard]` | |
+| Logging | structlog | structured; JSON in production |
+| Dependencies / env | `uv` + committed `uv.lock` | never pip, poetry, or conda |
+| Build backend | setuptools, `src/` layout | |
+| Task runner | GNU Make | `Makefile` + `shared/*.mk` |
+| Lint | ruff | linting only; black is the formatter |
+| Format | black + isort | line length 88 |
+| Types | mypy `strict` | whole package |
+| Security | bandit | every skip needs a written rationale |
+| Tests | pytest + pytest-asyncio | `asyncio_mode = "auto"` |
+| UI tests | Playwright (`pytest-playwright`) | Chromium |
+| Containers | Docker, multi-stage | non-root uid 1000 |
+| Commits | Conventional Commits (commitizen) | `tag_format = "v$version"` |
+
+Adding a dependency outside this table is a human decision, not an agent decision.
 
 ## Project Structure
 
-(proposed — update when scaffolded)
-
 ```
 fired-up-pizza/
-├── src/
-│   ├── client/              # React app (customer + staff views)
-│   │   ├── components/      # Shared UI components
-│   │   ├── pages/           # Route-level views
-│   │   ├── hooks/           # Custom React hooks
-│   │   └── lib/             # Client-side helpers
-│   ├── server/              # Express REST API
-│   │   ├── routes/          # /api/v1/* handlers
-│   │   ├── db/              # better-sqlite3 access + migrations
-│   │   └── lib/             # Server-side helpers
-│   └── shared/              # Types/schema shared client+server
-├── tests/                   # Vitest specs (mirror src/ layout)
+├── .githooks/                  # pre-commit, commit-msg
+├── .python-version             # 3.11
+├── Makefile                    # thin dispatcher; includes shared/*.mk
+├── shared/                     # helper.mk python.mk testing.mk database.mk docker.mk
+├── pyproject.toml              # single source of config for every tool
+├── uv.lock                     # committed
+├── alembic.ini
+├── Dockerfile                  # multi-stage
+├── compose.yaml                # app + postgres
 ├── docs/
-│   ├── plans/               # Planner output
-│   ├── architecture/        # Architect ADRs
-│   ├── designs/             # Designer specs
-│   ├── validation/          # Validator test evidence
-│   ├── reviews/             # Reviewer reports
-│   └── releases/            # Release-gate verdicts
-├── package.json
-├── vite.config.ts
-└── tsconfig.json
+│   ├── PROJECT_OVERVIEW.md
+│   ├── PROJECT_MANIFEST.md     # authoritative for your agents
+│   ├── SOFTWARE_FACTORY_MANIFEST.md
+│   ├── factory-wiring.md
+│   ├── formula/                # W3 graph design notes
+│   ├── plans/                  # Planner artifacts
+│   ├── architecture/           # Architect ADRs
+│   ├── designs/                # Designer specs
+│   ├── validation/             # Validator test evidence
+│   ├── reviews/                # Reviewer reports
+│   ├── releases/               # Release-gate verdicts
+│   ├── feedback/               # Improvement signals
+│   └── gates/                  # Human-gate justifications
+├── feedback-loops/             # W4 rule proposals
+├── vault/                      # Derived knowledge base
+├── src/fired_up_pizza/
+│   ├── __init__.py
+│   ├── py.typed                # zero-byte PEP 561 marker
+│   ├── settings.py             # pydantic-settings BaseSettings
+│   ├── errors.py               # domain exception hierarchy
+│   ├── db/
+│   │   ├── base.py             # DeclarativeBase
+│   │   ├── session.py          # async engine + sessionmaker + get_session
+│   │   ├── mixins.py           # TimestampMixin
+│   │   ├── models/             # one SQLAlchemy model per file
+│   │   ├── repositories/       # one repository per entity
+│   │   └── registry.py         # model registry for Alembic autogenerate
+│   ├── services/               # one service per aggregate
+│   ├── api/
+│   │   ├── app.py              # create_app() + create_app_from_settings()
+│   │   ├── providers.py        # Depends providers
+│   │   ├── exception_handlers.py
+│   │   ├── schemas/            # Pydantic request/response models
+│   │   ├── routers/            # one router module per resource
+│   │   ├── templates/          # Jinja2
+│   │   └── static/             # css/ js/
+│   ├── client/                 # hand-written SDK
+│   └── migrations/             # Alembic env.py, script.py.mako, versions/
+└── tests/
+    ├── conftest.py
+    ├── unit/
+    ├── integration/
+    ├── system/
+    └── ui/
 ```
 
 ## Domain Model
 
-Core entities and relationships:
+Six entities. Each entity maps to one SQLAlchemy model in `src/fired_up_pizza/db/models/`, one repository in `db/repositories/`, and (for aggregate roots) one service in `services/`.
 
-- **MenuItem**: `id`, `name`, `description`, `base_price` (cents), `category`, `available` (boolean)
-- **Topping**: `id`, `name`, `price` (cents), `available` (boolean)
-- **Order**: `id`, `phone_number`, `status` (`placed | preparing | ready | delivered | cancelled`), `created_at`
-- **OrderItem**: `id`, `order_id` (→ Order), `menu_item_id` (→ MenuItem), `size`, `crust`, `topping_ids[]` (→ Topping)
-- **Customer**: identified by `phone_number` only — no separate Customer entity
-- **Staff**: role-only — no separate Staff entity for MVP
+### Customer
 
-Pricing rule: prices are **recomputed from the menu at display time** rather than cached on `OrderItem`. The schema stores only references; display logic joins through MenuItem + Topping. Trade-off accepted: historical orders reflect current menu prices, not the price at the time of order.
+A customer who can place orders and earn loyalty points.
 
-Status transitions: **linear only** — `placed → preparing → ready → delivered`. `cancelled` is reachable from any non-terminal state. Backtracking (e.g. `ready → preparing`) is explicitly out of scope; if staff need to undo a transition, they cancel and re-create.
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `int` (PK, autoincrement) | |
+| `name` | `str` (varchar 255) | |
+| `email` | `str` (varchar 255, unique) | serves as the identity key |
+| `created_at` | `datetime` | from `TimestampMixin` |
+| `updated_at` | `datetime` | from `TimestampMixin` |
+
+Relationships: has many `Order` records; has one `LoyaltyAccount`.
+
+### Pizza
+
+A menu item representing a pizza type available for ordering.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `int` (PK, autoincrement) | |
+| `name` | `str` (varchar 255, unique) | |
+| `description` | `str \| null` (varchar 1000) | |
+| `base_price_cents` | `int` | price in integer cents |
+| `created_at` | `datetime` | from `TimestampMixin` |
+| `updated_at` | `datetime` | from `TimestampMixin` |
+
+### Order
+
+A customer order containing one or more order items.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `int` (PK, autoincrement) | |
+| `customer_id` | `int` (FK -> customers.id) | |
+| `status` | `OrderStatus` (StrEnum) | `placed \| preparing \| ready \| delivered \| cancelled` |
+| `total_cents` | `int` | sum of line item totals in integer cents |
+| `placed_at` | `datetime` | server-set timestamp |
+| `created_at` | `datetime` | from `TimestampMixin` |
+| `updated_at` | `datetime` | from `TimestampMixin` |
+
+Status transitions: **linear only** -- `placed -> preparing -> ready -> delivered`. `cancelled` is reachable from any non-terminal state. Backtracking is explicitly out of scope.
+
+### OrderItem
+
+A single line item within an order.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `int` (PK, autoincrement) | |
+| `order_id` | `int` (FK -> orders.id) | |
+| `pizza_id` | `int` (FK -> pizzas.id) | |
+| `quantity` | `int` | default 1 |
+| `unit_price_cents` | `int` | price at time of order in integer cents |
+| `created_at` | `datetime` | from `TimestampMixin` |
+| `updated_at` | `datetime` | from `TimestampMixin` |
+
+### LoyaltyAccount
+
+A customer's loyalty account tracking earned points.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `int` (PK, autoincrement) | |
+| `customer_id` | `int` (FK -> customers.id, unique) | one account per customer |
+| `points_balance` | `int` | running balance, updated on each transaction |
+| `created_at` | `datetime` | from `TimestampMixin` |
+| `updated_at` | `datetime` | from `TimestampMixin` |
+
+Relationships: belongs to one `Customer`; has many `LoyaltyTransaction` records.
+
+### LoyaltyTransaction
+
+An individual points movement on a loyalty account.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `int` (PK, autoincrement) | |
+| `loyalty_account_id` | `int` (FK -> loyalty_accounts.id) | |
+| `order_id` | `int \| null` (FK -> orders.id) | null for non-order transactions |
+| `points_delta` | `int` | positive for awards, negative for redemptions/rollbacks |
+| `reason` | `str` (varchar 500) | human-readable description |
+| `created_at` | `datetime` | from `TimestampMixin` |
+| `updated_at` | `datetime` | from `TimestampMixin` |
+
+### Business Rules
+
+- **Pricing**: prices are stored and computed in **integer cents** everywhere in code. Format to dollars only at the display boundary.
+- **Loyalty points**: placing an order earns 1 point per whole dollar of `total_cents` (integer division: `total_cents // 100`). Points are credited to the customer's `LoyaltyAccount.points_balance`. The append-only `LoyaltyTransaction` table records every points movement.
+- **Order status**: linear progression only. No backtracking.
 
 ## Conventions
 
-- File naming: kebab-case for non-component files (`order-service.ts`); PascalCase for React components (`OrderCard.tsx`)
-- Test files: co-located, suffix `.test.ts` / `.test.tsx`
-- API routes: `/api/v1/<resource>` (e.g. `/api/v1/orders`, `/api/v1/menu-items`)
-- Commits: conventional commits — `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`
-- Branches: `<slug>-<feature>` per work item; never commit directly to `main`
-- Pricing: store and compute in **cents** internally; format as dollars only at display boundaries
-- TypeScript: strict mode required (no `any` without justification)
-- Styling: Tailwind utility classes only — no inline `style={}` attributes
+- **File naming**: `snake_case.py`. One model per file, one repository per entity, one router per resource.
+- **Test files**: `tests/<tier>/test_<module>.py`, where `<tier>` is `unit`, `integration`, `system`, or `ui`. Test functions are `test_<behavior>_<condition>`.
+- **API routes**: plural nouns under a version prefix -- `/v1/pizzas`, `/v1/pizzas/{pizza_id}`.
+- **Layer boundaries**: dependencies point one way -- models <- repositories <- services <- routers. Services MUST NOT import `fastapi`. `select(`, `update(`, and `delete(` appear only in `db/repositories/`.
+- **Errors**: services raise domain errors from `errors.py`; registered exception handlers map them to status codes. Routers do not translate errors.
+- **Docstrings**: NumPy style, required on every module, class, and public function (enforced by ruff `D`).
+- **Types**: mypy strict. Never suppress an error with a bare `# type: ignore` or an `Any` cast.
+- **TDD**: write the failing test first and observe it fail. An implementation change with no corresponding test change is a defect.
+- **Commands** -- agents MUST use these rather than invoking tools directly:
+
+  | Purpose | Command |
+  |---|---|
+  | Install / sync deps | `make install` |
+  | Format | `make format` |
+  | Lint | `make lint` |
+  | Type check | `make typecheck` |
+  | Security scan | `make security` |
+  | Run tests (unit + integration) | `make test` |
+  | Run one tier | `make test-unit` / `make test-integration` / `make test-system` / `make test-ui` |
+  | Create a migration | `make db-revision MESSAGE="..."` |
+  | Apply migrations | `make db-upgrade` |
+  | Run the dev server | `make run` |
+  | Full pre-commit gate | `make pr-ready` |
+
+- **Commits**: Conventional Commits -- `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
+- **Branches**: `<slug>-<feature>` -- for example `loyalty-points-storage`.
 
 ## Constraints
 
-- No online payment processing — pay-at-counter model only
-- No SMS or push notifications — order status visible only via in-app polling
-- No multi-location support — single-restaurant scope
-- No external auth provider — customer identity is phone number lookup only
-- No external database server — SQLite single-file only
-- No real-time infrastructure (websockets, SSE) — polling or manual refresh is acceptable
-- No container, no cloud deployment target for MVP
-- Must run with `npm install && npm run dev` — zero additional setup steps
+- No online payment processing -- pay-at-counter model only.
+- No SMS or push notifications -- order status visible only via in-app polling.
+- No multi-location support -- single-restaurant scope.
+- No external auth provider -- customer identity is email-based lookup.
+- Schema migrations, new dependencies, and public API contract changes are human decisions. An agent may draft them; a human approves them.
 
 ---
 
 ## Task Inputs
 
-(pipeline-critical — verify before running factory)
-
 These are the seven stages of the factory that actually runs on this repo
-(`packs/lessons/C1`, formula `mol-release-delivery`). Earlier versions of this
-table listed six stages with `NNNN-`, `-spec`, `-review`, and `-gate` affixes
-that the factory does not use; see
-`vault/Discoveries/DISC-021-Repo-Pipeline-Docs-Disagree-With-Real-C1-Factory.md`.
+(`packs/lessons/C1`, formula `mol-release-delivery`).
 
-| Agent        | Receives                                                 | From                              | Writes                        |
-|--------------|----------------------------------------------------------|-----------------------------------|-------------------------------|
-| Planner      | Feature request + PROJECT_MANIFEST.md                    | Human / GitHub Issues             | `docs/plans/<slug>.md`        |
-| Architect    | Planner work package + Tech Stack + Constraints sections | `docs/plans/<slug>.md`            | `docs/architecture/<slug>.md` |
-| Designer     | Architect ADR + Domain Model + Conventions sections      | `docs/architecture/<slug>.md`     | `docs/designs/<slug>.md`      |
-| Builder      | Designer spec + Conventions section                      | `docs/designs/<slug>.md`          | `src/` + tests, committed      |
-| Validator    | The build + the test suite                                | Feature branch `<slug>-<feature>` | `docs/validation/<slug>.md`   |
-| Reviewer     | Code diff + test evidence + Review Standards section     | `docs/validation/<slug>.md`       | `docs/reviews/<slug>.md`      |
-| Release gate | Reviewer report + Release Criteria section               | `docs/reviews/<slug>.md`          | `docs/releases/<slug>.md`     |
+| Agent | Receives | From | Writes |
+|---|---|---|---|
+| Planner | Feature request + PROJECT_MANIFEST.md | Human / GitHub Issues | `docs/plans/<slug>.md` |
+| Architect | Planner work package + Tech Stack + Constraints sections | `docs/plans/<slug>.md` | `docs/architecture/<slug>.md` |
+| Designer | Architect ADR + Domain Model + Conventions sections | `docs/architecture/<slug>.md` | `docs/designs/<slug>.md` |
+| Builder | Designer spec + Conventions section | `docs/designs/<slug>.md` | `src/` + tests, committed |
+| Validator | The build + the test suite | Feature branch `<slug>-<feature>` | `docs/validation/<slug>.md` |
+| Reviewer | Code diff + test evidence + Review Standards section | `docs/validation/<slug>.md` | `docs/reviews/<slug>.md` |
+| Release gate | Reviewer report + Release Criteria section | `docs/reviews/<slug>.md` | `docs/releases/<slug>.md` |
 
 ## Services to Connect
 
-| Service        | Purpose                              | Config                                    |
-|----------------|--------------------------------------|-------------------------------------------|
-| GitHub         | Source control + PR flow             | Public repo, standard PR workflow         |
-| GitHub Issues  | Backlog / Planner input              | Or in-repo `tickets.md` if Planner prefers|
+| Service | Purpose | Config |
+|---|---|---|
+| GitHub | Source control + PR flow | Public repo, standard PR workflow |
+| GitHub Issues | Backlog / Planner input | Or in-repo `tickets.md` if Planner prefers |
 
 (No CI/CD, observability, comms, or analytics services for MVP. Revisit if/when the app moves off single-machine deployment.)
 
@@ -119,67 +266,70 @@ that the factory does not use; see
 
 ### Per-Feature Success
 
-- [ ] A customer can place an order end-to-end without making a phone call (browse → customize → submit)
-- [ ] A customer can track an order through all four status stages (placed / preparing / ready / delivered) by phone-number lookup
+- [ ] A customer can place an order end-to-end without making a phone call (browse -> customize -> submit).
+- [ ] A customer can track an order through all four status stages (placed / preparing / ready / delivered) by email lookup.
+- [ ] Every Acceptance Criterion names a measurable value or a comparable artifact. "Fast" is not a criterion; "<N ms" is a criterion.
 
 ### Factory-Level Success
 
-- [ ] App starts on a clean clone with `npm install && npm run dev` — zero additional setup
-- [ ] All Vitest + React Testing Library tests pass on a fresh checkout
-- [ ] TypeScript strict mode (`tsc --noEmit`) and ESLint both pass without errors on every merged PR
+- [ ] App starts on a clean clone with `make install && make run` -- zero additional setup.
+- [ ] All pytest tests pass on a fresh checkout.
+- [ ] `make pr-ready` passes -- format, lint, typecheck, security, unit + integration tests.
 
 ---
 
 ## Review Standards
 
-(default — customize for this project)
-
 ### Spec Compliance
 
-- Every shipped behavior maps to a bullet in the Designer's spec — no scope creep without an updated spec
-- Domain Model entities/fields/relationships in code match Section 4 of this manifest
-- Status transitions in code match the documented linear flow — no backtracking paths
-- Pricing logic recomputes from MenuItem + Topping at display time (no cached `unit_price` on `OrderItem`)
+- Every acceptance criterion in the design artifact maps to at least one test.
+- No behavior ships that the design artifact does not describe.
+- The failing-test-first sequence is evident: tests changed in the same commit as, or before, the implementation.
+- Domain Model entities, fields, and relationships in code match the Domain Model section of this manifest.
+- Status transitions in code match the documented linear flow -- no backtracking paths.
 
 ### Style
 
-- TypeScript strict mode — no `any` without an inline justification comment
-- No inline `style={}` — Tailwind utility classes only
-- Components are functional, hooks-based — no class components
-- API route handlers are thin; business logic lives in `src/server/lib/` or `src/server/db/`
-- All monetary values flow as cents through code, formatted to dollars only in display layer
+- Layer boundaries hold: no `fastapi` import inside `services/`, no ORM query primitive outside `db/repositories/`, no repository or model imported by a router.
+- Pydantic appears only at the HTTP boundary.
+- `make lint`, `make typecheck` are clean.
+- NumPy docstrings present on every module, class, and public function.
+- No suppressed type errors, no empty `except` blocks.
+- All monetary values flow as cents through code, formatted to dollars only in the display layer.
 
 ### Security
 
-- Phone numbers are normalized + validated before use as identity (E.164 or documented format)
-- All Express routes validate input shape before touching the DB (zod or equivalent)
-- SQL access goes through parameterized statements only — no string-concatenated queries
-- No customer PII (phone numbers) in client logs or error messages
+- No secret, token, or credential in source or in a committed `.env`.
+- All input crosses a Pydantic schema before reaching a service.
+- No string-interpolated SQL -- parameterized queries only.
+- `make security` (bandit) is clean, or each skip carries a written rationale.
+- No customer PII (email addresses) in client logs or error messages.
 
 ### Severity Scale
 
-- **Low**: cosmetic issues, minor inconsistencies
-- **Medium**: functional gaps, missing edge cases, style violations
-- **High**: data loss, security vulnerability, spec violation, broken status flow, pricing miscalculation
+- **Low**: cosmetic issues, minor inconsistencies.
+- **Medium**: functional gaps, missing edge cases, layer-boundary breach.
+- **High**: data loss, security vulnerability, spec violation, broken status flow, pricing miscalculation.
 
 ---
 
 ## Release Criteria
 
-(default — customize for this project)
-
 ### Required (all must PASS)
 
-1. [ ] All Vitest tests pass on a clean checkout
-2. [ ] `tsc --noEmit` passes with strict mode enabled
-3. [ ] ESLint passes with no errors
-4. [ ] App boots successfully via `npm install && npm run dev`
-5. [ ] Reviewer report exists and contains no `High` severity findings
-6. [ ] All commits on the merged branch follow conventional-commit format
-7. [ ] Designer spec for the feature is committed to `docs/designs/`
+1. [ ] `make pr-ready` passes -- format, lint, typecheck, security, unit + integration tests.
+2. [ ] `make test-system` passes against PostgreSQL in the container stack.
+3. [ ] `make test-ui` passes.
+4. [ ] Coverage is at or above the `fail_under` floor in `pyproject.toml`. The floor may only increase -- never lower it to obtain a pass.
+5. [ ] Alembic migration chain applies cleanly from empty, and `downgrade()` is implemented.
+6. [ ] No new dependency was added without human approval.
+7. [ ] Reviewer report exists and contains no `High` severity findings.
+8. [ ] All commits on the merged branch follow conventional-commit format.
+9. [ ] Designer spec for the feature is committed to `docs/designs/`.
 
 ### Informational (reported but non-blocking)
 
-- Test coverage delta vs. previous release
-- Bundle size delta (Vite build output)
-- Count of `Low` / `Medium` review findings deferred
+- Coverage delta versus the previous release.
+- Count of new or changed public API endpoints.
+- Migration count in this release.
+- Count of `Low` / `Medium` review findings deferred.

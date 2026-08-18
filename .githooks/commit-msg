@@ -1,0 +1,12 @@
+#!/bin/bash
+# ──────────────────────────────────────────────────────────────────────────────
+# .githooks/commit-msg — Validate commit message with commitizen.
+#
+# Escape hatch:  git commit --no-verify
+# A repeatedly flaking check gets fixed, never weakened or bypassed.
+# ──────────────────────────────────────────────────────────────────────────────
+
+set -euo pipefail
+
+exec < /dev/tty
+commitizen check --commit-msg-file "$1"

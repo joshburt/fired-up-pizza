@@ -75,4 +75,4 @@ Side effect: if the root cause turns out to be an Agent prompt flaw, this extern
 
 | Date | Customer | Order | Root cause | Resolution |
 |------|----------|-------|------------|------------|
-| 2026-04-16 | Maria C. | FUP-ORDER-8421 | UI showed stale balance on confirmation page (cache miss on first render) | Designer spec updated to require balance fetch with `revalidateOnMount: true`; re-slung Coder; customer replied with corrected balance |
+| 2026-04-16 | Maria C. | FUP-ORDER-8421 | UI showed stale balance on confirmation page (cache miss on first render) | Designer spec updated to require fresh balance fetch on page load; re-slung Coder; customer replied with corrected balance |

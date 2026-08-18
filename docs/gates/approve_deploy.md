@@ -24,7 +24,7 @@ Specifically, this gate catches scenarios the Reviewer can't:
 |-------|---------------|
 | Reviewer verdict is `APPROVE` (not `REQUEST CHANGES`) | `head docs/reviews/<slug>-review.md` — first section is the verdict |
 | No open High-severity findings | `grep -A1 "High" docs/reviews/<slug>-review.md` returns nothing *or* every High has a `Resolved:` line |
-| Tests pass on the feature branch | `git checkout <slug>-<feature> && npm test` exits 0 |
+| Tests pass on the feature branch | `git checkout <slug>-<feature> && make test` exits 0 |
 | Branch is mergeable with main | `git fetch origin main && git merge-tree $(git merge-base <slug>-<feature> origin/main) <slug>-<feature> origin/main` shows no conflict markers |
 | Related tickets closed / updated | `gh issue list --label "blocks:<slug>"` is empty |
 
